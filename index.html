@@ -79,7 +79,7 @@ body{box-sizing:border-box;background:var(--bg);color:var(--fg);font-family:-app
   function sync(){
     clearTimeout(timer);
     timer=setTimeout(function(){
-      fetch(DB_URL+'/players/'+encodeURIComponent(uid)+'.json',{method:'PUT',body:JSON.stringify({name:String(uname).slice(0,20),coins:s.coins})}).then(loadBoard).catch(function(){});
+      fetch(DB_URL+'/players/'+encodeURIComponent(uid)+'.json',{method:'PUT',body:JSON.stringify({name:String(uname).slice(0,20),coins:s.coins,heads:s.heads,tails:s.tails,wins:s.wins,losses:s.losses})}).then(loadBoard).catch(function(){});
     },600);
   }
   function save(){try{localStorage.setItem('coin-flip',JSON.stringify(s));}catch(e){}sync();}
@@ -118,8 +118,11 @@ body{box-sizing:border-box;background:var(--bg);color:var(--fg);font-family:-app
       busy=false;save();render();
     },1150);
   });
-  render();
-  sync();
+  busy=true;render();
+  fetch(DB_URL+'/players/'+encodeURIComponent(uid)+'.json').then(function(r){return r.json();}).then(function(d){
+    if(d&&typeof d.coins==='number'){s.coins=d.coins;s.heads=+d.heads||0;s.tails=+d.tails||0;s.wins=+d.wins||0;s.losses=+d.losses||0;try{localStorage.setItem('coin-flip',JSON.stringify(s));}catch(e){}}
+    busy=false;render();sync();
+  }).catch(function(){busy=false;render();loadBoard();});
 })();
 </script>
 </body>
