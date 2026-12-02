@@ -15,7 +15,7 @@ h1{font-size:32px;margin:6px 0 14px}
 .rar{font-size:13px;font-weight:700;letter-spacing:.5px}
 .nm{font-size:24px;font-weight:700;margin:4px 0 8px}
 .meta{color:#4ade80;font-size:15px;margin-bottom:10px}.meta i{color:#facc15;font-style:normal}
-.pic{width:110px;height:110px;padding:4px;border-radius:24px;display:flex;align-items:center;justify-content:center;font-size:58px;flex:none}
+.pic{width:110px;height:110px;padding:4px;border-radius:24px;display:flex;align-items:center;justify-content:center;font-size:58px;flex:none;overflow:hidden}
 button{font:inherit;color:#fff;border:0;cursor:pointer}
 .blue{background:#3b82f6;border-radius:30px;padding:14px 26px;font-size:18px;font-weight:700}
 .gray{background:#2a2a2d;border-radius:30px;padding:10px 18px;font-size:15px;font-weight:600}
@@ -60,6 +60,8 @@ nav button.on{background:#3a3a3e;color:#3b82f6}
 (function(){
 var ADMIN_ID=6294159265;
 var DAY_MS=86400000;
+var IMG_DIR='img/';
+var IMG={};
 var DB='https://coin1488-3f263-default-rtdb.firebaseio.com',tg=window.Telegram&&window.Telegram.WebApp,$=function(i){return document.getElementById(i)};
 try{
   tg.ready();
@@ -149,7 +151,7 @@ function hap(){try{tg.HapticFeedback.impactOccurred('light');}catch(e){}}
 function push(){if(!loaded)return;fetch(DB+'/phones/'+encodeURIComponent(uid)+'.json',{method:'PUT',body:JSON.stringify({name:uname.slice(0,20),nw:Math.floor(S.bal+tot(function(p){return p.p;})),S:S})}).catch(function(){});}
 function save(){dirty=true;ls('ph-state',JSON.stringify(S));clearTimeout(tm);tm=setTimeout(push,800);}
 var BC={'Apple':['#cfd3d9','#f472b6','#7c3aed'],'Samsung':['#1f2a44','#38bdf8','#1d4ed8'],'Xiaomi':['#e5e7eb','#fb923c','#db2777'],'OnePlus':['#b91c1c','#f87171','#1e3a8a'],'Nothing':['#3a3d44','#ef4444','#111827'],'Google Pixel':['#2b2b2e','#60a5fa','#1e293b'],'Huawei':['#111827','#f43f5e','#7c3aed']};
-function pic(p){
+function svgPic(p){
   var c=BC[p.b],bi=Object.keys(BC).indexOf(p.b),t=p.p<400?0:p.p<1500?1:2,hu=0,i,cam='',fr='';
   for(i=0;i<p.k.length;i++)hu=(hu*31+p.k.charCodeAt(i))%50;
   if(p.b==='Apple'){cam=t?'<rect x="19" y="15" width="20" height="20" rx="5" fill="#0005"/><circle cx="25.5" cy="21.5" r="3.6" fill="#15151a"/><circle cx="33.5" cy="21.5" r="3.6" fill="#15151a"/>'+(t>1?'<circle cx="29.5" cy="29.5" r="3.6" fill="#15151a"/>':''):'<circle cx="26" cy="20" r="3.6" fill="#15151a"/>';cam+='<circle cx="37" cy="52" r="4" fill="#0003"/>';}
@@ -161,6 +163,12 @@ function pic(p){
   else if(t===1)fr='<rect x="49" y="18" width="16" height="4.5" rx="2.2" fill="#0b0b0d"/>';
   else fr='<circle cx="57" cy="22.5" r="2" fill="#000"/>';
   return '<svg viewBox="0 0 100 100" width="100%" height="100%"><defs><linearGradient id="g'+bi+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+c[1]+'"/><stop offset="1" stop-color="'+c[2]+'"/></linearGradient></defs><rect x="14" y="10" width="46" height="82" rx="8" fill="'+c[0]+'" stroke="#0004"/>'+cam+'<rect x="34" y="14" width="46" height="82" rx="8" fill="#0b0b0d" stroke="#555"/><g style="filter:hue-rotate('+(hu-25)+'deg)"><rect x="37" y="'+(t?18:22)+'" width="40" height="'+(t?74:62)+'" rx="5" fill="url(#g'+bi+')"/></g>'+fr+'</svg>';
+}
+function pic(p){
+  var url=IMG[p.k]||(IMG_DIR+p.k+'.png');
+  var safeAlt=String(p.n).replace(/"/g,'&quot;');
+  var fb=svgPic(p).replace(/"/g,'&quot;');
+  return '<img src="'+url+'" alt="'+safeAlt+'" loading="lazy" style="width:100%;height:100%;object-fit:contain;border-radius:18px" onerror="this.onerror=null;this.outerHTML=''+fb+''">';
 }
 function card(p,c,extra){
   var b=BR[p.b];
