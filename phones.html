@@ -40,6 +40,7 @@ nav button.on{background:#3a3a3e;color:#3b82f6}
 .tabs{display:flex;background:#1c1c1e;border:1px solid #2c2c2e;border-radius:40px;padding:4px;margin:0 auto 14px}
 .tabs button{flex:1;background:none;color:#8d8d93;padding:10px 2px;border-radius:30px;font-size:15px;font-weight:600}
 .tabs button.on{background:#3a3a3e;color:#fff}
+.inp{background:#1c1c1e;border:1px solid #2c2c2e;color:#fff;border-radius:14px;padding:12px;font-size:16px;width:100%;margin-bottom:8px;font-family:inherit}
 .hd{color:#8d8d93;font-size:14px;letter-spacing:1px;margin:18px 4px 8px;font-weight:700}
 .rw{display:flex;justify-content:space-between;background:#1c1c1e;border-radius:16px;padding:12px 14px;margin-bottom:8px;font-size:15px}.rw b{font-family:ui-monospace,Menlo,monospace}
 #toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);left:50%;transform:translateX(-50%);background:#2a2a2d;padding:12px 22px;border-radius:24px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
@@ -72,7 +73,7 @@ var U=null;try{U=tg.initDataUnsafe&&tg.initDataUnsafe.user;}catch(e){}
 var isAdmin=!!(U&&Number(U.id)===ADMIN_ID);
 var uid=U&&U.id?'tg'+U.id:(ls('ph-uid')||ls('ph-uid','w'+Math.random().toString(36).slice(2,10))),uname=(U&&(U.first_name||U.username))||'Игрок';
 var RR=['ШИРПОТРЕБ','НЕОБЫЧНЫЙ','РЕДКИЙ','ЛЕГЕНДАРНЫЙ'],C=['#8d8d93','#4ade80','#facc15','#f87171'];
-var BR={'Apple':['🍏','#3a3a3c'],'Samsung':['🌌','#1e3a8a'],'Xiaomi':['🟠','#7c2d12'],'OnePlus':['🔴','#7f1d1d'],'Nothing':['⚪','#374151'],'Google Pixel':['🔵','#1e40af'],'Huawei':['🌺','#831843']};
+var BR={'Apple':['🍏','#3a3a3c'],'Samsung':['🌌','#1e3a8a'],'Xiaomi':['🟠','#7c2d12'],'OnePlus':['🔴','#7f1d1d'],'Nothing':['⚪','#374151'],'Google Pixel':['🔵','#1e40af'],'Huawei':['🌺','#831843'],'Sony':['🎬','#1f2937'],'Motorola':['Ⓜ️','#1e3a5f'],'Nokia':['📞','#164e63'],'Realme':['🟡','#78350f'],'Oppo':['🟢','#14532d'],'Vivo':['🔷','#1e3a8a'],'Honor':['🦅','#0c4a6e'],'Asus ROG':['👾','#450a0a']};
 var L={
 'Apple':['iPhone 2G|1000|8|0','iPhone 3G|100|1|0','iPhone 3GS|150','iPhone 4|200','iPhone 4S|250','iPhone 5|300','iPhone 5C|300','iPhone 5S|350','iPhone 6|400','iPhone 6 Plus|450','iPhone SE 2016|450','iPhone 6S|500','iPhone 6S Plus|550','iPhone 7|600','iPhone 7 Plus|700','iPhone 8|800','iPhone 8 Plus|900','iPhone X|1300|10|2','iPhone XR|1500','iPhone XS|1700','iPhone XS Max|1900','iPhone 11|2200','iPhone 11 Pro|2800','iPhone 11 Pro Max|3200','iPhone 12|3000','iPhone 12 Pro|3800','iPhone 12 Pro Max|4200','iPhone 13|4000','iPhone 13 Pro|5000','iPhone 13 Pro Max|5600','iPhone 14|5000','iPhone 14 Pro|6500','iPhone 14 Pro Max|7200','iPhone 15|6500','iPhone 15 Pro|8000','iPhone 15 Pro Max|9000','iPhone 16|8000','iPhone 16 Pro|10000','iPhone 16 Pro Max|11000','iPhone 17|10500','iPhone 17 Pro|12000','iPhone 17 Pro Max|12500','iPhone 18 Pro Max|13500|108|3'],
 'Samsung':['Galaxy S1|50|0|0','Galaxy S2|100|1|0','Galaxy S3|150','Galaxy S4|200','Galaxy S5|250','Galaxy S6|300','Galaxy S7|400','Galaxy S8|500','Galaxy S9|650','Galaxy S10|900','Galaxy S20|1500','Galaxy S21|2200','Galaxy S22|3000','Galaxy S23|4000','Galaxy S24|5500','Galaxy S25|7000'],
@@ -82,6 +83,24 @@ var L={
 'Google Pixel':['Pixel 3|400|3|1','Pixel 3 XL|450|4|1','Pixel 4|600','Pixel 5|800','Pixel 6|1200','Pixel 6 Pro|1600','Pixel 7|1800','Pixel 7 Pro|2200','Pixel 8|2800','Pixel 8 Pro|3400','Pixel 9 Pro|4200'],
 'Huawei':['Huawei P20 Pro|500|4|1','Huawei Mate 20|600|5|1','Huawei P30 Pro|900','Huawei Mate 30 Pro|1100','Huawei P40 Pro|1500','Huawei Mate 40 Pro|2000']
 };
+var X={
+'Apple':['iPhone SE 2020|900','iPhone SE 2022|1500','iPhone 12 mini|2600','iPhone 13 mini|3400','iPhone 14 Plus|5600','iPhone 15 Plus|7000','iPhone 16e|6000','iPhone 16 Plus|9000','iPhone 17 Air|11500','iPhone 18|11800','iPhone 18 Pro|12800'],
+'Samsung':['Galaxy Note 2|150','Galaxy Note 3|200','Galaxy Note 4|300','Galaxy Note 5|400','Galaxy Note 8|600','Galaxy Note 9|800','Galaxy Note 10+|1100','Galaxy Note 20 Ultra|2200','Galaxy S21 FE|2000','Galaxy S22 Ultra|3800','Galaxy S23 Ultra|4800','Galaxy S24 Ultra|6500','Galaxy S25 Ultra|7800','Galaxy Z Flip 3|2200','Galaxy Z Fold 3|3500','Galaxy Z Flip 6|4800','Galaxy Z Fold 5|5500','Galaxy Z Fold 6|6800','Galaxy A54|1200'],
+'Xiaomi':['Mi 6|500','Mi Mix 2|700','Mi Mix 3|900','Redmi Note 7|300','Redmi Note 10 Pro|500','Redmi Note 12 Pro|800','Poco F3|900','Poco F5 Pro|1600','Xiaomi 12 Pro|2800','Xiaomi 13 Pro|3800','Xiaomi 13 Ultra|4600','Xiaomi 14 Ultra|5600','Xiaomi 15 Ultra|6600'],
+'OnePlus':['OnePlus 6T|700','OnePlus 7T Pro|1000','OnePlus 9|1500','OnePlus 10T|2200','OnePlus 12|4000','OnePlus Open|4800','OnePlus 13|5200'],
+'Nothing':['CMF Phone 1|900','Nothing Phone 3a|2200'],
+'Google Pixel':['Pixel 2|300','Pixel 2 XL|350','Pixel 3a|400','Pixel 4a|500','Pixel 4 XL|650','Pixel 5a|850','Pixel 6a|1000','Pixel 7a|1500','Pixel 8a|2200','Pixel Fold|3500','Pixel 9|3600','Pixel 9 Pro XL|4600','Pixel 9 Pro Fold|5200','Pixel 10 Pro|5600'],
+'Huawei':['Huawei P10|350','Huawei Mate 9|400','Huawei Mate 10 Pro|500','Huawei P50 Pro|2400','Huawei Mate 50 Pro|2600','Huawei P60 Pro|3200','Huawei Mate 60 Pro|3800','Huawei Pura 70 Ultra|4800','Huawei Mate XS 2|5000'],
+'Sony':['Xperia Z|300','Xperia Z1|400','Xperia Z3|500','Xperia Z5|600','Xperia X Performance|500','Xperia XZ1|700','Xperia XZ2|800','Xperia XZ3|900','Xperia 5|1200','Xperia 1|1300','Xperia 1 II|1800','Xperia 1 III|2400','Xperia 1 IV|3000','Xperia 1 V|3600'],
+'Motorola':['Razr V3|100','Moto G|150','Moto X|250','Moto G4|300','Moto Z|450','Moto G7|500','Razr 2019|900','Moto Edge 20|1500','Razr 40|2500','Moto Edge 40|2800'],
+'Nokia':['Nokia 3310|50|0|0','Nokia N95|150','Lumia 920|300','Lumia 1020|400','Nokia 8110 4G|200','Nokia 8.3 5G|800','Nokia XR20|1000','Nokia G42|300'],
+'Realme':['Realme 1|200','Realme 3 Pro|300','Realme 5 Pro|350','Realme 6 Pro|450','Realme 7 Pro|600','Realme 8 Pro|800','Realme GT|1400','Realme GT 2 Pro|2200','Realme GT 5|2600','Realme 12 Pro+|3000'],
+'Oppo':['Reno 2|600','Find X|900','Reno 6|1100','Find X2 Pro|1800','Find X3 Pro|2400','Find N2 Flip|3000','Find X5 Pro|3200','Find X7 Ultra|4800'],
+'Vivo':['Vivo V15|400','Vivo X50 Pro|1000','Vivo X60 Pro|1500','Vivo X70 Pro+|2200','Vivo X80 Pro|3000','Vivo X90 Pro|3600','Vivo X100 Pro|4600'],
+'Honor':['Honor 8|300','Honor 10|400','Honor View 20|600','Honor Magic 3 Pro|1800','Honor Magic 4 Pro|2600','Honor Magic 5 Pro|3400','Honor Magic 6 Pro|4200'],
+'Asus ROG':['ROG Phone|1200','ROG Phone 2|1500','ROG Phone 3|1900','ROG Phone 5|2400','ROG Phone 6|3100','ROG Phone 7 Ultimate|4300','ROG Phone 8 Pro|5200']
+};
+Object.keys(X).forEach(function(b){L[b]=(L[b]||[]).concat(X[b]);});
 var P=[];
 Object.keys(L).forEach(function(b){L[b].forEach(function(s){var a=s.split('|'),p=+a[1];P.push({k:a[0].toLowerCase().replace(/[^a-z0-9]/g,''),b:b,n:a[0],p:p,h:a[2]!==undefined?+a[2]:Math.round(p/125),r:a[3]!==undefined?+a[3]:(p<400?0:p<1200?1:p<5000?2:3)});});});
 function mig(){var m={ip2:'iphone2g',ip3:'iphone3g',s1:'galaxys1',s2:'galaxys2',mi8:'mi8',mi8p:'mi8pro',op1:'oneplusone',op5:'oneplus5t',nt1:'nothingphone1',nt2:'nothingphone2',px3:'pixel3',px3x:'pixel3xl',hp20:'huaweip20pro',hm20:'huaweimate20'};for(var o in m){if(S.inv[o]){S.inv[m[o]]=(S.inv[m[o]]||0)+S.inv[o];delete S.inv[o];}}}
@@ -90,12 +109,12 @@ var now0=Date.now();
 var S={bal:500,inv:{galaxys1:1},pend:0,t:now0,nextDay:now0+DAY_MS,clk:0,loanApproved:false,loanReq:false};
 try{var o=JSON.parse(ls('ph-state')||'null');if(o&&typeof o.bal==='number')S=o;}catch(e){}
 S.inv=S.inv||{};mig();norm();
-var tab='home',dev=null,R=null,brand=null,sub=null,qty={},side='h',bet=10,msg='',loaded=false,warned=false,tm=null,tt=null,adminData=null,adminAt=0,lbData=null,lbAt=0;
+var tab='home',dev=null,R=null,brand=null,sub=null,qty={},side='h',bet=10,msg='',loaded=false,warned=false,tm=null,tt=null,adminData=null,adminAt=0,lbData=null,lbAt=0,trId='',trAmt='',sending=false;
 var f=function(n){return Math.floor(n).toLocaleString('ru-RU');},day=function(h){return Math.round(h*103.7);},sell=function(p){return Math.round(p.p*.7);};
 function norm(){
   var n=Date.now(),k;
   S.inv=S.inv||{};S.bat=S.bat||{};S.fw=S.fw||{};S.it=S.it||{tools:0,board:0};
-  S.lap=S.lap||0;S.biz=S.biz||0;S.rev=S.rev||0;S.loanApproved=!!S.loanApproved;S.loanReq=!!S.loanReq;
+  S.lap=S.lap||0;S.biz=S.biz||0;S.rev=S.rev||0;S.seen=S.seen||[];S.loanApproved=!!S.loanApproved;S.loanReq=!!S.loanReq;
   ['dep','loan','elec','tax','pend'].forEach(function(x){S[x]=S[x]||0;});
   for(k in S.fw){if(!S.inv[k])delete S.fw[k];else S.fw[k]=Math.min(S.fw[k]===true?1:(+S.fw[k]||0),S.inv[k]);}
   if(!S.t)S.t=n;
@@ -152,7 +171,7 @@ function netWorth(){return Math.floor(S.bal+S.dep+tot(function(p){return p.p;})-
 function clean(){var c=JSON.parse(JSON.stringify(S));delete c.loanApproved;delete c.loanReq;return c;}
 function push(){if(!loaded)return;fetch(DB+'/phones/'+encodeURIComponent(uid)+'.json',{method:'PATCH',body:JSON.stringify({name:uname.slice(0,20),nw:netWorth(),S:clean()})}).catch(function(){});}
 function save(){S.rev=(S.rev||0)+1;ls('ph-state',JSON.stringify(clean()));clearTimeout(tm);tm=setTimeout(push,800);}
-var BC={'Apple':['#cfd3d9','#f472b6','#7c3aed'],'Samsung':['#1f2a44','#38bdf8','#1d4ed8'],'Xiaomi':['#e5e7eb','#fb923c','#db2777'],'OnePlus':['#b91c1c','#f87171','#1e3a8a'],'Nothing':['#3a3d44','#ef4444','#111827'],'Google Pixel':['#2b2b2e','#60a5fa','#1e293b'],'Huawei':['#111827','#f43f5e','#7c3aed']};
+var BC={'Apple':['#cfd3d9','#f472b6','#7c3aed'],'Samsung':['#1f2a44','#38bdf8','#1d4ed8'],'Xiaomi':['#e5e7eb','#fb923c','#db2777'],'OnePlus':['#b91c1c','#f87171','#1e3a8a'],'Nothing':['#3a3d44','#ef4444','#111827'],'Google Pixel':['#2b2b2e','#60a5fa','#1e293b'],'Huawei':['#111827','#f43f5e','#7c3aed'],'Sony':['#1f2937','#22d3ee','#312e81'],'Motorola':['#1e3a5f','#facc15','#dc2626'],'Nokia':['#164e63','#38bdf8','#0f766e'],'Realme':['#facc15','#f59e0b','#111827'],'Oppo':['#166534','#4ade80','#065f46'],'Vivo':['#1d4ed8','#60a5fa','#7c3aed'],'Honor':['#0c4a6e','#38bdf8','#1d4ed8'],'Asus ROG':['#111111','#ef4444','#7f1d1d']};
 function pic(p){
   var c=BC[p.b],bi=Object.keys(BC).indexOf(p.b),t=p.p<400?0:p.p<1500?1:2,hu=0,i,cam='',fr='';
   for(i=0;i<p.k.length;i++)hu=(hu*31+p.k.charCodeAt(i))%50;
@@ -194,6 +213,7 @@ function vBank(){
   var nextBill=tl(Math.max(0,S.nextDay-Date.now()));
   var h='<div class="big" style="font-size:46px">'+f(S.bal)+' ₪</div><div class="sub">'+(on?'🌐 Интернет: '+tl(S.net-Date.now()):'<span style="color:#f87171">🌐 Интернет не оплачен: майнинг стоит</span>')+' · следующий расчёт: '+nextBill+'</div>';
   h+='<div class="card" style="display:block;background:linear-gradient(160deg,#1f1f24,#0b0b0d);height:170px;position:relative"><b style="font-style:italic">PhoneBank</b><div style="position:absolute;left:18px;bottom:52px;font-size:21px;letter-spacing:3px;color:#c7c7cc">5375 **** **** 7777</div><div style="position:absolute;left:18px;bottom:16px;color:#8d8d93;letter-spacing:3px;font-size:13px">BLACK CARD</div><div style="position:absolute;right:18px;bottom:14px;display:flex"><i style="width:30px;height:30px;border-radius:50%;background:#a21caf"></i><i style="width:30px;height:30px;border-radius:50%;background:#2563eb;margin-left:-10px"></i></div></div>';
+  h+='<div class="hd">ПЕРЕВОД ДРУГУ</div><div class="card" style="display:block"><div class="gl" style="margin-bottom:10px">Ваш ID: <b style="color:#fff">'+(myId()||'откройте игру в Telegram')+'</b> <button class="gray" style="padding:6px 12px;font-size:13px;margin-left:6px" data-a="copyid">Копировать</button></div><input class="inp" id="trId" inputmode="numeric" placeholder="ID друга" value="'+trId+'"><input class="inp" id="trAmt" inputmode="numeric" placeholder="Сумма, ₪" value="'+trAmt+'"><div style="text-align:center;margin-bottom:10px"><button class="blue" data-a="send">Отправить</button></div><div class="gl" style="margin-bottom:6px">Игроки (нажмите, чтобы выбрать):</div><div id="plist"><div class="gl">Загрузка…</div></div></div>';
   h+='<div class="card"><div><div class="gl">Вклад</div><div class="nm" style="margin:2px 0">'+f(S.dep)+' ₪</div><div style="color:#4ade80">+1.5% в день</div></div><div style="display:flex;flex-direction:column;gap:8px"><button class="gray" data-a="dep" data-k="100">+100</button><button class="gray" data-a="dep" data-k="1000">+1000</button><button class="gray" data-a="dep" data-k="out">Забрать всё</button></div></div>';
   var loanStatus=S.loanApproved?'<div style="color:#4ade80;font-size:14px">✅ Кредит одобрен владельцем</div>':(S.loanReq?'<div style="color:#facc15;font-size:14px">⏳ Заявка отправлена владельцу</div>':'<div style="color:#f87171;font-size:14px">🔒 Требуется одобрение владельца</div>');
   var loanBtns='';
@@ -227,7 +247,7 @@ function vShop(){
   if(!brand){h+='<div class="grid2">';Object.keys(BR).forEach(function(b){h+='<button class="pill" data-a="brand" data-k="'+b+'">'+BR[b][0]+' '+b+'</button>';});return h+'<button class="pill" style="grid-column:span 2;color:#4ade80;background:#0e1f14" data-a="brand" data-k="__tools">🛠 Инструменты</button></div>';}
   if(brand==='__tools')return h+vTools();
   h+='<button class="back" data-a="back">← Бренды</button>';
-  P.filter(function(p){return p.b===brand;}).forEach(function(p){var q=qty[p.k]||1;
+  P.filter(function(p){return p.b===brand;}).sort(function(a,b){return a.p-b.p;}).forEach(function(p){var q=qty[p.k]||1;
     h+=card(p,0,'<div class="qty"><button data-a="minus" data-k="'+p.k+'">−</button><b>'+q+'</b><button data-a="plus" data-k="'+p.k+'">+</button></div><button class="blue" data-a="buy" data-k="'+p.k+'">'+f(p.p*q)+' ₪</button>');});
   return h;
 }
@@ -283,9 +303,34 @@ function drawLB(){
   a.sort(function(x,y){return y.w-x.w;});el.textContent='';
   a.slice(0,10).forEach(function(q,i){var r=document.createElement('div'),l=document.createElement('span'),v=document.createElement('b');l.textContent=(i+1)+'. '+q.n;v.textContent=f(q.w)+' ₪';if(q.id===uid)r.style.color='#facc15';r.appendChild(l);r.appendChild(v);el.appendChild(r);});
 }
+function drawPlayers(){
+  var el=$('plist');if(!el||!lbData)return;var d=lbData,n=0;el.textContent='';
+  Object.keys(d).filter(function(k){return /^tg\d+$/.test(k)&&k!==uid&&d[k]&&typeof d[k]==='object';}).sort(function(a,b){return (+d[b].nw||0)-(+d[a].nw||0);}).slice(0,20).forEach(function(k){
+    var b=document.createElement('button');b.className='gray';b.style.cssText='margin:0 6px 6px 0';b.textContent=String(d[k].name||'Игрок').slice(0,20);
+    b.setAttribute('data-a','pick');b.setAttribute('data-k',k);el.appendChild(b);n++;
+  });
+  if(!n)el.textContent='Пока никого нет';
+}
+function refreshLists(){drawLB();drawPlayers();}
 function loadLB(force){
-  if(!force&&lbData&&Date.now()-lbAt<30000){drawLB();return;}
-  fetch(DB+'/phones.json').then(function(r){return r.json();}).then(function(d){lbData=d||{};lbAt=Date.now();drawLB();}).catch(function(){});
+  if(!force&&lbData&&Date.now()-lbAt<30000){refreshLists();return;}
+  fetch(DB+'/phones.json').then(function(r){return r.json();}).then(function(d){lbData=d||{};lbAt=Date.now();refreshLists();}).catch(function(){});
+}
+function myId(){return uid.indexOf('tg')===0?uid.slice(2):'';}
+function pollInbox(){
+  if(!loaded||uid.indexOf('tg')!==0)return;
+  var base=DB+'/phones/'+encodeURIComponent(uid)+'/in';
+  fetch(base+'.json').then(function(r){return r.json();}).then(function(d){
+    if(!d||typeof d!=='object')return;
+    S.seen=S.seen||[];var got=0,names=[];
+    Object.keys(d).forEach(function(k){
+      var m=d[k];
+      if(S.seen.indexOf(k)<0&&m&&typeof m.amt==='number'&&isFinite(m.amt)&&m.amt>=1&&m.amt<=1e9){got+=Math.floor(m.amt);names.push(String(m.from||'Игрок').slice(0,20));S.seen.push(k);}
+      fetch(base+'/'+encodeURIComponent(k)+'.json',{method:'DELETE'}).catch(function(){});
+    });
+    if(S.seen.length>200)S.seen=S.seen.slice(-200);
+    if(got>0){S.bal+=got;save();toast('Получено '+f(got)+' ₪ от '+names.join(', '));if(!R)render();}
+  }).catch(function(){});
 }
 function flagsUrl(x){return DB+'/phones/'+encodeURIComponent(uid)+'/'+x+'.json';}
 function applyFlags(ap,rq){var a=!!ap,r=!!rq&&!a;if(S.loanApproved!==a||S.loanReq!==r){S.loanApproved=a;S.loanReq=r;if(!R)render();}}
@@ -297,7 +342,7 @@ function loadRemote(){
       if(rr>=(S.rev||0)){S=d.S;S.rev=rr;S.inv=S.inv||{};mig();norm();accrue();ls('ph-state',JSON.stringify(clean()));}
     }
     S.loanApproved=!!(d&&d.ap);S.loanReq=!!(d&&d.rq)&&!S.loanApproved;
-    loaded=true;render();push();
+    loaded=true;render();push();pollInbox();
   }).catch(function(){if(!warned){warned=true;toast('Нет связи: прогресс пока только на устройстве');}setTimeout(loadRemote,5000);});
 }
 function handleNew(a,k,el){
@@ -311,6 +356,27 @@ function handleNew(a,k,el){
   if(a==='flash'){if(S.lap<1||S.it.board<1){toast('Нужны ноутбук и плата: Магазин → Инструменты');return true;}S.it.board--;if(Math.random()<[.6,.8,.95][S.lap-1]){S.fw[dev]=fwn(dev)+1;toast('Прошивка удалась!');}else if(Math.random()<.25){S.bat[dev]=0;toast('Кирпич! Нужен ремонт');}else toast('Не вышло, плата сгорела');return true;}
   if(a==='sellit'){p=byK[dev];x=sellP(p);var allFw=fwn(dev)>=S.inv[dev];S.inv[dev]--;if(S.inv[dev]<=0){delete S.inv[dev];delete S.bat[dev];delete S.fw[dev];dev=null;}else if(allFw)S.fw[dev]=S.inv[dev];S.bal+=x;toast('Продано за '+f(x)+' ₪');return true;}
   if(a==='dep'){if(k==='out'){S.bal+=S.dep;S.dep=0;}else{x=+k;if(S.bal<x){toast('Не хватает монет');return true;}S.bal-=x;S.dep+=x;}return true;}
+  if(a==='pick'){trId=String(k).replace(/\D/g,'');return true;}
+  if(a==='copyid'){try{navigator.clipboard.writeText(myId());toast('ID скопирован');}catch(e){toast('Ваш ID: '+myId());}return true;}
+  if(a==='send'){
+    var rid=String(trId||'').replace(/\D/g,''),amt=Math.floor(+trAmt);
+    if(uid.indexOf('tg')!==0){toast('Переводы работают только в Telegram');return true;}
+    if(!rid){toast('Укажите ID друга');return true;}
+    if(!(amt>=1)){toast('Укажите сумму');return true;}
+    if('tg'+rid===uid){toast('Нельзя отправить самому себе');return true;}
+    if(amt>S.bal){toast('Не хватает монет');return true;}
+    if(sending)return true;
+    sending=true;
+    fetch(DB+'/phones/tg'+rid+'/name.json').then(function(r){return r.json();}).then(function(nm){
+      if(!nm){sending=false;toast('Игрок не найден: ему нужно открыть игру');return;}
+      if(amt>S.bal){sending=false;toast('Не хватает монет');return;}
+      S.bal-=amt;save();render();
+      return fetch(DB+'/phones/tg'+rid+'/in.json',{method:'POST',body:JSON.stringify({from:uname.slice(0,20),amt:amt,t:Date.now()})}).then(function(r){
+        if(!r.ok)throw 0;sending=false;trAmt='';toast('Отправлено '+f(amt)+' ₪ → '+String(nm).slice(0,20));render();
+      }).catch(function(){S.bal+=amt;save();sending=false;toast('Ошибка сети, монеты возвращены');render();});
+    }).catch(function(){sending=false;toast('Ошибка сети');});
+    return true;
+  }
   if(a==='toggleLoan'){
     if(!isAdmin){toast('Одобрять кредит может только владелец');return true;}
     var nv=!S.loanApproved;S.loanApproved=nv;if(nv)S.loanReq=false;
@@ -371,7 +437,7 @@ function render(){
   $('app').innerHTML=R?vRep():(tab==='home'&&dev?vDev():v[tab]());
   var nb=document.querySelectorAll('nav button'),cur=grp?'home':tab;for(var i=0;i<nb.length;i++)nb[i].classList.toggle('on',nb[i].dataset.t===cur);
   if(tab==='prof'){$('pn').textContent=uname;loadLB(false);}
-  if(tab==='bank'&&isAdmin){loadAdmin(false);}
+  if(tab==='bank')loadLB(false);if(tab==='bank'&&isAdmin){loadAdmin(false);}
   syncBackButton();
 }
 document.addEventListener('click',function(e){
@@ -394,7 +460,8 @@ document.addEventListener('click',function(e){
 setInterval(function(){accrue();var e=$('pend');if(e)e.textContent=f(S.pend);if(R){R.left--;var t=$('rt');if(t)t.textContent=R.left;if(R.left<=0){R=null;toast('Время вышло');render();}}},1000);
 accrue();render();
 loadRemote();
-setInterval(pollFlags,30000);
+document.addEventListener('input',function(e){var t=e.target;if(!t)return;if(t.id==='trId'){trId=String(t.value).replace(/\D/g,'');}else if(t.id==='trAmt'){trAmt=String(t.value).replace(/\D/g,'');}});
+setInterval(function(){pollFlags();pollInbox();},30000);
 })();
 </script>
 </body>
