@@ -61,19 +61,22 @@ var U=null;try{U=tg.initDataUnsafe.user;}catch(e){}
 var uid=U&&U.id?'tg'+U.id:(ls('ph-uid')||ls('ph-uid','w'+Math.random().toString(36).slice(2,10))),uname=(U&&(U.first_name||U.username))||'Игрок';
 var R=['ШИРПОТРЕБ','НЕОБЫЧНЫЙ','РЕДКИЙ','ЛЕГЕНДАРНЫЙ'],C=['#8d8d93','#4ade80','#facc15','#f87171'];
 var BR={'Apple':['🍏','#3a3a3c'],'Samsung':['🌌','#1e3a8a'],'Xiaomi':['🟠','#7c2d12'],'OnePlus':['🔴','#7f1d1d'],'Nothing':['⚪','#374151'],'Google Pixel':['🔵','#1e40af'],'Huawei':['🌺','#831843']};
-var P=[
-{k:'ip2',b:'Apple',n:'iPhone 2G',r:0,p:1000,h:8},{k:'ip3',b:'Apple',n:'iPhone 3G',r:0,p:100,h:1},
-{k:'s1',b:'Samsung',n:'Galaxy S1',r:0,p:50,h:0},{k:'s2',b:'Samsung',n:'Galaxy S2',r:0,p:100,h:1},
-{k:'mi8',b:'Xiaomi',n:'Mi 8',r:1,p:700,h:6},{k:'mi8p',b:'Xiaomi',n:'Mi 8 Pro',r:1,p:800,h:6},
-{k:'op1',b:'OnePlus',n:'OnePlus One',r:0,p:300,h:2},{k:'op5',b:'OnePlus',n:'OnePlus 5T',r:1,p:500,h:4},
-{k:'nt1',b:'Nothing',n:'Nothing Phone 1',r:1,p:1000,h:8},{k:'nt2',b:'Nothing',n:'Nothing Phone 2',r:2,p:2500,h:20},
-{k:'px3',b:'Google Pixel',n:'Pixel 3',r:1,p:400,h:3},{k:'px3x',b:'Google Pixel',n:'Pixel 3 XL',r:1,p:450,h:4},
-{k:'hp20',b:'Huawei',n:'Huawei P20 Pro',r:1,p:500,h:4},{k:'hm20',b:'Huawei',n:'Huawei Mate 20',r:1,p:600,h:5}
-];
+var L={
+'Apple':['iPhone 2G|1000|8|0','iPhone 3G|100|1|0','iPhone 3GS|150','iPhone 4|200','iPhone 4S|250','iPhone 5|300','iPhone 5C|300','iPhone 5S|350','iPhone 6|400','iPhone 6 Plus|450','iPhone SE 2016|450','iPhone 6S|500','iPhone 6S Plus|550','iPhone 7|600','iPhone 7 Plus|700','iPhone 8|800','iPhone 8 Plus|900','iPhone X|1300|10|2','iPhone XR|1500','iPhone XS|1700','iPhone XS Max|1900','iPhone 11|2200','iPhone 11 Pro|2800','iPhone 11 Pro Max|3200','iPhone 12|3000','iPhone 12 Pro|3800','iPhone 12 Pro Max|4200','iPhone 13|4000','iPhone 13 Pro|5000','iPhone 13 Pro Max|5600','iPhone 14|5000','iPhone 14 Pro|6500','iPhone 14 Pro Max|7200','iPhone 15|6500','iPhone 15 Pro|8000','iPhone 15 Pro Max|9000','iPhone 16|8000','iPhone 16 Pro|10000','iPhone 16 Pro Max|11000','iPhone 17|10500','iPhone 17 Pro|12000','iPhone 17 Pro Max|12500','iPhone 18 Pro Max|13500|108|3'],
+'Samsung':['Galaxy S1|50|0|0','Galaxy S2|100|1|0','Galaxy S3|150','Galaxy S4|200','Galaxy S5|250','Galaxy S6|300','Galaxy S7|400','Galaxy S8|500','Galaxy S9|650','Galaxy S10|900','Galaxy S20|1500','Galaxy S21|2200','Galaxy S22|3000','Galaxy S23|4000','Galaxy S24|5500','Galaxy S25|7000'],
+'Xiaomi':['Mi 8|700|6|1','Mi 8 Pro|800|6|1','Mi 9|900','Mi 10|1200','Mi 11|1800','Xiaomi 12|2400','Xiaomi 13|3200','Xiaomi 14|4500'],
+'OnePlus':['OnePlus One|300|2|0','OnePlus 3|400','OnePlus 3T|450','OnePlus 5T|500|4|1','OnePlus 6|600','OnePlus 7 Pro|900','OnePlus 8 Pro|1300','OnePlus 9 Pro|1800','OnePlus 10 Pro|2400','OnePlus 11|3200'],
+'Nothing':['Nothing Phone 1|1000|8|1','Nothing Phone 2|2500|20|2','Nothing Phone 2a|1500','Nothing Phone 3|4000'],
+'Google Pixel':['Pixel 3|400|3|1','Pixel 3 XL|450|4|1','Pixel 4|600','Pixel 5|800','Pixel 6|1200','Pixel 6 Pro|1600','Pixel 7|1800','Pixel 7 Pro|2200','Pixel 8|2800','Pixel 8 Pro|3400','Pixel 9 Pro|4200'],
+'Huawei':['Huawei P20 Pro|500|4|1','Huawei Mate 20|600|5|1','Huawei P30 Pro|900','Huawei Mate 30 Pro|1100','Huawei P40 Pro|1500','Huawei Mate 40 Pro|2000']
+};
+var P=[];
+Object.keys(L).forEach(function(b){L[b].forEach(function(s){var a=s.split('|'),p=+a[1];P.push({k:a[0].toLowerCase().replace(/[^a-z0-9]/g,''),b:b,n:a[0],p:p,h:a[2]!==undefined?+a[2]:Math.round(p/125),r:a[3]!==undefined?+a[3]:(p<400?0:p<1200?1:p<5000?2:3)});});});
+function mig(){var m={ip2:'iphone2g',ip3:'iphone3g',s1:'galaxys1',s2:'galaxys2',mi8:'mi8',mi8p:'mi8pro',op1:'oneplusone',op5:'oneplus5t',nt1:'nothingphone1',nt2:'nothingphone2',px3:'pixel3',px3x:'pixel3xl',hp20:'huaweip20pro',hm20:'huaweimate20'};for(var o in m){if(S.inv[o]){S.inv[m[o]]=(S.inv[m[o]]||0)+S.inv[o];delete S.inv[o];}}}
 var byK={};P.forEach(function(p){byK[p.k]=p;});
-var S={bal:500,inv:{s1:1},pend:0,t:Date.now(),clk:0};
+var S={bal:500,inv:{galaxys1:1},pend:0,t:Date.now(),clk:0};
 try{var o=JSON.parse(ls('ph-state')||'null');if(o&&typeof o.bal==='number')S=o;}catch(e){}
-S.inv=S.inv||{};
+S.inv=S.inv||{};mig();
 var tab='home',brand=null,sub=null,qty={},side='h',bet=10,msg='',loaded=false,tm=null,tt=null;
 var f=function(n){return Math.floor(n).toLocaleString('ru-RU');},day=function(h){return Math.round(h*103.7);},sell=function(p){return Math.round(p.p*.7);};
 function tot(fn){var s=0;for(var k in S.inv){if(byK[k])s+=fn(byK[k])*S.inv[k];}return s;}
@@ -151,7 +154,7 @@ document.addEventListener('click',function(e){
 setInterval(function(){accrue();var e=$('pend');if(e)e.textContent=f(S.pend);},1000);
 accrue();render();
 fetch(DB+'/phones/'+encodeURIComponent(uid)+'.json').then(function(r){return r.json();}).then(function(d){
-  if(d&&d.S&&typeof d.S.bal==='number'){S=d.S;S.inv=S.inv||{};accrue();ls('ph-state',JSON.stringify(S));render();}
+  if(d&&d.S&&typeof d.S.bal==='number'){S=d.S;S.inv=S.inv||{};mig();accrue();ls('ph-state',JSON.stringify(S));render();}
 }).catch(function(){}).then(function(){loaded=true;push();});
 })();
 </script>
