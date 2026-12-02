@@ -9,8 +9,8 @@
 :root{--bg:#f6f4ee;--fg:#1f1d18;--muted:#7a7566;--card:#ffffff;--gold:#e8b934;--gold2:#b98a12;--btn:#1f1d18;--btnfg:#ffffff;--ok:#2e8b57;--bad:#c0392b;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17160f;--fg:#f3efe2;--muted:#9b947f;--card:#23211a;--btn:#f3efe2;--btnfg:#17160f;--ok:#4cc38a;--bad:#ff7b6b;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#17160f;--fg:#f3efe2;--muted:#9b947f;--card:#23211a;--btn:#f3efe2;--btnfg:#17160f;--ok:#4cc38a;--bad:#ff7b6b;color-scheme:dark}
-html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:16px;text-align:center;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%;margin:0}
+body{box-sizing:border-box;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:16px;text-align:center;-webkit-tap-highlight-color:transparent}
 .balance{background:var(--card);border-radius:20px;padding:10px 28px}
 .balance small{display:block;color:var(--muted);font-size:13px}
 .balance b{font-size:36px;font-variant-numeric:tabular-nums}
@@ -27,6 +27,12 @@ body{background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSyst
 #btn{font:inherit;font-size:18px;font-weight:600;background:var(--btn);color:var(--btnfg);border:0;border-radius:16px;padding:15px 40px;cursor:pointer}
 #btn:disabled{opacity:.5}
 .stats{color:var(--muted);font-size:14px}
+.lb{width:100%;max-width:340px;background:var(--card);border-radius:18px;padding:12px 16px;text-align:left}
+.lb h3{margin:0 0 8px;font-size:16px;text-align:center}
+.lb ol{list-style:none;margin:0;padding:0}
+.lb li{display:flex;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:10px;font-size:15px}
+.lb li.me{background:rgba(232,185,52,.22)}
+.lb .mine{margin-top:6px;color:var(--muted);font-size:13px;text-align:center}
 .plus{position:fixed;left:50%;top:38%;font-size:28px;font-weight:700;pointer-events:none;opacity:0}
 .plus.go{animation:up 1s ease-out}
 @keyframes up{0%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-90px)}}
@@ -42,6 +48,7 @@ body{background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSyst
 <div class="row" id="bets"><button class="chip sel" data-bet="0">Без ставки</button><button class="chip" data-bet="1">1</button><button class="chip" data-bet="5">5</button><button class="chip" data-bet="10">10</button></div>
 <button id="btn">Бросить монетку</button>
 <div class="stats" id="stats"></div>
+<div class="lb" id="lb" hidden><h3>🏆 Рейтинг</h3><ol id="lbList"></ol><div class="mine" id="lbMe"></div></div>
 <div class="plus" id="plus"></div>
 <script>
 (function(){
@@ -49,7 +56,33 @@ body{background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSyst
   try{var r=localStorage.getItem('coin-flip');if(r){var p=JSON.parse(r);if(p&&typeof p.coins==='number')s=Object.assign(s,p);}}catch(e){}
   var tg=null;try{tg=window.Telegram&&window.Telegram.WebApp;if(tg){tg.ready();tg.expand();}}catch(e){}
   var $=function(i){return document.getElementById(i)};
-  function save(){try{localStorage.setItem('coin-flip',JSON.stringify(s));}catch(e){}}
+  var DB_URL='https://coin1488-3f263-default-rtdb.firebaseio.com',uid=null,uname='Игрок',timer=null;
+  try{var u=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;if(u&&u.id){uid='tg'+u.id;uname=u.first_name||u.username||'Игрок';}}catch(e){}
+  if(!uid){try{uid=localStorage.getItem('coin-uid');if(!uid){uid='w'+Math.random().toString(36).slice(2,10);localStorage.setItem('coin-uid',uid);}}catch(e){uid='w'+Math.random().toString(36).slice(2,10);}}
+  function loadBoard(){
+    fetch(DB_URL+'/players.json').then(function(r){return r.json();}).then(function(d){
+      d=d||{};
+      var arr=Object.keys(d).filter(function(k){return d[k]&&typeof d[k]==='object';}).map(function(k){return {id:k,name:String(d[k].name||'Игрок').slice(0,20),coins:+d[k].coins||0};});
+      arr.sort(function(a,b){return b.coins-a.coins;});
+      var ol=$('lbList');ol.textContent='';
+      arr.slice(0,10).forEach(function(q,i){
+        var li=document.createElement('li');if(q.id===uid)li.className='me';
+        var a=document.createElement('span');a.textContent=(i+1)+'. '+q.name;
+        var b=document.createElement('b');b.textContent=q.coins+' 🪙';
+        li.appendChild(a);li.appendChild(b);ol.appendChild(li);
+      });
+      var pos=arr.findIndex(function(q){return q.id===uid;});
+      $('lbMe').textContent=pos>=0?'Ваше место: '+(pos+1)+' из '+arr.length:'';
+      $('lb').hidden=false;
+    }).catch(function(){});
+  }
+  function sync(){
+    clearTimeout(timer);
+    timer=setTimeout(function(){
+      fetch(DB_URL+'/players/'+encodeURIComponent(uid)+'.json',{method:'PUT',body:JSON.stringify({name:String(uname).slice(0,20),coins:s.coins})}).then(loadBoard).catch(function(){});
+    },600);
+  }
+  function save(){try{localStorage.setItem('coin-flip',JSON.stringify(s));}catch(e){}sync();}
   function render(){
     $('coins').textContent=s.coins;
     $('stats').textContent='Орёл: '+s.heads+' · Решка: '+s.tails+' · Побед: '+s.wins+' · Поражений: '+s.losses;
@@ -86,6 +119,7 @@ body{background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSyst
     },1150);
   });
   render();
+  sync();
 })();
 </script>
 </body>
