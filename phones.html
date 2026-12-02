@@ -38,17 +38,22 @@ nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-b
 nav button{flex:1;background:none;color:#8d8d93;font-size:12px;padding:8px 0;border-radius:30px}
 nav button span{display:block;font-size:24px}
 nav button.on{background:#3a3a3e;color:#3b82f6}
+.tabs{display:flex;background:#1c1c1e;border:1px solid #2c2c2e;border-radius:40px;padding:4px;margin:0 auto 14px}
+.tabs button{flex:1;background:none;color:#8d8d93;padding:10px 2px;border-radius:30px;font-size:15px;font-weight:600}
+.tabs button.on{background:#3a3a3e;color:#fff}
+.hd{color:#8d8d93;font-size:14px;letter-spacing:1px;margin:18px 4px 8px;font-weight:700}
+.rw{display:flex;justify-content:space-between;background:#1c1c1e;border-radius:16px;padding:12px 14px;margin-bottom:8px;font-size:15px}.rw b{font-family:ui-monospace,Menlo,monospace}
 #toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);left:50%;transform:translateX(-50%);background:#2a2a2d;padding:12px 22px;border-radius:24px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 #toast.on{opacity:1}
 </style>
 </head>
 <body>
+<div id="top"></div>
 <div id="app"></div>
 <div id="toast"></div>
 <nav>
 <button data-a="tab" data-t="home"><span>🏠</span>Главная</button>
 <button data-a="tab" data-t="shop"><span>🛒</span>Магазин</button>
-<button data-a="tab" data-t="mine"><span>⚡</span>Майнинг</button>
 <button data-a="tab" data-t="games"><span>🎮</span>Игры</button>
 <button data-a="tab" data-t="prof"><span>👤</span>Профиль</button>
 </nav>
@@ -59,7 +64,7 @@ try{tg.ready();tg.expand();}catch(e){}
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){}return v;}
 var U=null;try{U=tg.initDataUnsafe.user;}catch(e){}
 var uid=U&&U.id?'tg'+U.id:(ls('ph-uid')||ls('ph-uid','w'+Math.random().toString(36).slice(2,10))),uname=(U&&(U.first_name||U.username))||'Игрок';
-var R=['ШИРПОТРЕБ','НЕОБЫЧНЫЙ','РЕДКИЙ','ЛЕГЕНДАРНЫЙ'],C=['#8d8d93','#4ade80','#facc15','#f87171'];
+var RR=['ШИРПОТРЕБ','НЕОБЫЧНЫЙ','РЕДКИЙ','ЛЕГЕНДАРНЫЙ'],C=['#8d8d93','#4ade80','#facc15','#f87171'];
 var BR={'Apple':['🍏','#3a3a3c'],'Samsung':['🌌','#1e3a8a'],'Xiaomi':['🟠','#7c2d12'],'OnePlus':['🔴','#7f1d1d'],'Nothing':['⚪','#374151'],'Google Pixel':['🔵','#1e40af'],'Huawei':['🌺','#831843']};
 var L={
 'Apple':['iPhone 2G|1000|8|0','iPhone 3G|100|1|0','iPhone 3GS|150','iPhone 4|200','iPhone 4S|250','iPhone 5|300','iPhone 5C|300','iPhone 5S|350','iPhone 6|400','iPhone 6 Plus|450','iPhone SE 2016|450','iPhone 6S|500','iPhone 6S Plus|550','iPhone 7|600','iPhone 7 Plus|700','iPhone 8|800','iPhone 8 Plus|900','iPhone X|1300|10|2','iPhone XR|1500','iPhone XS|1700','iPhone XS Max|1900','iPhone 11|2200','iPhone 11 Pro|2800','iPhone 11 Pro Max|3200','iPhone 12|3000','iPhone 12 Pro|3800','iPhone 12 Pro Max|4200','iPhone 13|4000','iPhone 13 Pro|5000','iPhone 13 Pro Max|5600','iPhone 14|5000','iPhone 14 Pro|6500','iPhone 14 Pro Max|7200','iPhone 15|6500','iPhone 15 Pro|8000','iPhone 15 Pro Max|9000','iPhone 16|8000','iPhone 16 Pro|10000','iPhone 16 Pro Max|11000','iPhone 17|10500','iPhone 17 Pro|12000','iPhone 17 Pro Max|12500','iPhone 18 Pro Max|13500|108|3'],
@@ -76,12 +81,24 @@ function mig(){var m={ip2:'iphone2g',ip3:'iphone3g',s1:'galaxys1',s2:'galaxys2',
 var byK={};P.forEach(function(p){byK[p.k]=p;});
 var S={bal:500,inv:{galaxys1:1},pend:0,t:Date.now(),clk:0};
 try{var o=JSON.parse(ls('ph-state')||'null');if(o&&typeof o.bal==='number')S=o;}catch(e){}
-S.inv=S.inv||{};mig();
-var tab='home',brand=null,sub=null,qty={},side='h',bet=10,msg='',loaded=false,tm=null,tt=null;
+S.inv=S.inv||{};mig();norm();
+var tab='home',dev=null,R=null,brand=null,sub=null,qty={},side='h',bet=10,msg='',loaded=false,tm=null,tt=null;
 var f=function(n){return Math.floor(n).toLocaleString('ru-RU');},day=function(h){return Math.round(h*103.7);},sell=function(p){return Math.round(p.p*.7);};
+function norm(){S.inv=S.inv||{};S.bat=S.bat||{};S.fw=S.fw||{};S.it=S.it||{tools:0,board:0};S.lap=S.lap||0;S.biz=S.biz||0;['dep','loan','elec','tax','pend'].forEach(function(x){S[x]=S[x]||0;});if(!S.net)S.net=Date.now()+3600000;}
+function bat(k){return S.bat[k]===undefined?100:S.bat[k];}
+function eff(p){return p.h*bat(p.k)/100*(S.fw[p.k]?1.2:1);}
 function tot(fn){var s=0;for(var k in S.inv){if(byK[k])s+=fn(byK[k])*S.inv[k];}return s;}
-function rate(){return tot(function(p){return p.h;})*103.7/86400;}
-function accrue(){var n=Date.now(),dt=Math.min((n-S.t)/1000,43200),r=rate();S.pend=Math.min((S.pend||0)+r*dt,r*43200);S.t=n;}
+function rate(){return tot(eff)*103.7/86400;}
+function sellP(p){return Math.round(sell(p)*(S.fw[p.k]?1.3:1)*(.5+.5*bat(p.k)/100));}
+function tl(ms){var m=Math.floor(ms/60000);if(m<=0)return '0 мин';var q=Math.floor(m/60),d=Math.floor(q/24);return d?d+' д '+(q%24)+' ч':q?q+' ч '+(m%60)+' м':m+' м';}
+function accrue(){
+  var n=Date.now(),dt=Math.min((n-S.t)/1000,43200),on=Math.min(Math.max(0,Math.min(n,S.net)-S.t)/1000,43200),r=rate(),m=r*on;
+  S.pend=Math.min((S.pend||0)+m,Math.max(r*43200,S.pend||0));
+  S.elec+=m*.08;S.tax+=m*.03;S.dep+=S.dep*.015*dt/86400;S.loan+=S.loan*.03*dt/86400;
+  if(S.biz)S.bal+=3000*dt/86400;
+  if(on>0)for(var k in S.inv)S.bat[k]=Math.max(0,bat(k)-.5*on/3600);
+  S.t=n;
+}
 function toast(t){var e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){e.classList.remove('on');},1600);}
 function hap(){try{tg.HapticFeedback.impactOccurred('light');}catch(e){}}
 function push(){if(!loaded)return;fetch(DB+'/phones/'+encodeURIComponent(uid)+'.json',{method:'PUT',body:JSON.stringify({name:uname.slice(0,20),nw:Math.floor(S.bal+tot(function(p){return p.p;})),S:S})}).catch(function(){});}
@@ -102,25 +119,61 @@ function pic(p){
 }
 function card(p,c,extra){
   var b=BR[p.b];
-  return '<div class="card"><div><div class="rar" style="color:'+C[p.r]+'">'+R[p.r]+' | '+f(p.p)+'₪</div><div class="nm">'+p.n+(c>1?' ×'+c:'')+'</div><div class="meta">'+(p.h?'⚡ '+p.h+' H/s · <i>~'+day(p.h)+' ₪/день</i>':'📱 Смартфон')+'</div>'+extra+'</div><div class="pic" style="background:'+b[1]+'">'+pic(p)+'</div></div>';
+  return '<div class="card"><div><div class="rar" style="color:'+C[p.r]+'">'+RR[p.r]+' | '+f(p.p)+'₪</div><div class="nm">'+p.n+(c>1?' ×'+c:'')+'</div><div class="meta">'+(p.h?'⚡ '+p.h+' H/s · <i>~'+day(p.h)+' ₪/день</i>':'📱 Смартфон')+'</div>'+extra+'</div><div class="pic" style="background:'+b[1]+'">'+pic(p)+'</div></div>';
 }
 function vHome(){
   var n=tot(function(){return 1;}),h='<div class="big">'+f(S.bal)+' ₪</div><div class="sub">Телефонов: '+n+' · стоимость '+f(tot(function(p){return p.p;}))+' ₪</div><h1>Инвентарь</h1>';
-  P.forEach(function(p){var c=S.inv[p.k];if(c)h+=card(p,c,'<button class="gray" data-a="sell" data-k="'+p.k+'">Продать за '+f(sell(p))+' ₪</button>');});
+  P.forEach(function(p){var c=S.inv[p.k];if(c){var b=Math.round(bat(p.k));h+='<div data-a="dev" data-k="'+p.k+'">'+card(p,c,'<div class="meta" style="color:'+(b<30?'#f87171':'#4ade80')+'">🔋 '+b+'%'+(S.fw[p.k]?' · прошит':'')+(b===0?' · кирпич':'')+'</div>')+'</div>';}});
   return n?h:h+'<div class="mut">Пусто. Загляните в магазин.</div>';
+}
+function hid(k,n,len){var x=0,s='',i,A=n?'0123456789':'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789';for(i=0;i<k.length;i++)x=(x*31+k.charCodeAt(i))%1000000000;for(i=0;i<len;i++){x=(x*1103515245+12345+n)%2147483648;s+=A.charAt(x%A.length);}return s;}
+function vDev(){
+  var p=byK[dev],b=Math.round(bat(dev)),LN=['нет','Old','New','Pro'],svc=S.biz?'бесплатно':f(Math.round(p.p*.15))+' ₪';
+  var h='<button class="back" data-a="devback">← Назад</button><div class="card"><div><div class="nm" style="font-size:26px;color:'+C[p.r]+'">'+(b===0?'🧱 ':'')+p.n+'</div><div class="meta">⚡ '+p.h+' H/s'+(S.fw[dev]?' · +20% прошивка':'')+'</div></div><div class="pic" style="background:'+BR[p.b][1]+'">'+pic(p)+'</div></div>';
+  h+='<div class="hd">СОСТОЯНИЕ</div><div class="rw"><span>🔋 Здоровье АКБ</span><b>'+b+'%</b></div><div class="rw"><span>📺 Дисплей</span><b style="color:#4ade80">Оригинал</b></div>';
+  h+='<div class="hd">ИДЕНТИФИКАТОРЫ</div><div class="rw"><span>Серийный номер</span><b>'+hid(dev,0,10)+'</b></div><div class="rw"><span>IMEI 1</span><b>'+hid(dev,1,15)+'</b></div><div class="rw"><span>IMEI 2</span><b>'+hid(dev,2,15)+'</b></div><div class="hd">ДЕЙСТВИЯ</div>';
+  h+='<div class="card"><div><div class="nm" style="font-size:19px;margin:0">🔧 Заменить батарею</div><div class="gl">Мини-игра, нужен набор Tools (осталось '+S.it.tools+')</div></div><button class="blue" data-a="rep">Начать</button></div>';
+  h+='<div class="card"><div><div class="nm" style="font-size:19px;margin:0">🚑 Сервис</div><div class="gl">Батарея до 100% сразу</div></div><button class="blue" data-a="svc">'+svc+'</button></div>';
+  h+='<div class="card"><div><div class="nm" style="font-size:19px;margin:0">💾 Прошивка</div><div class="gl">'+(S.fw[dev]?'Уже прошит ✅':'Нужны плата ('+S.it.board+') и ноутбук ('+LN[S.lap]+'). Риск «кирпича»')+'</div></div>'+(S.fw[dev]?'':'<button class="blue" data-a="flash">Прошить</button>')+'</div>';
+  h+='<div class="card"><div><div class="nm" style="font-size:19px;margin:0">💵 Продать</div></div><button class="blue" data-a="sellit">'+f(sellP(p))+' ₪</button></div>';
+  return h;
+}
+var STEPS=['Открути винты','Подними экран','Отключи шлейф','Достань старую батарею','Вставь новую батарею','Подключи шлейф','Опусти экран','Закрути винты','Включи телефон'];
+function vRep(){return '<h1 style="text-align:center">🛠 Замена батареи</h1><div class="sub"><b id="rt" style="color:#facc15;font-size:32px">'+R.left+'</b> c · ошибки: '+R.err+'/2 · шанс шага 85%</div><div class="card" style="display:block;text-align:center"><div class="mut">ШАГ '+(R.step+1)+' ИЗ 9</div><div class="nm" style="font-size:24px">'+STEPS[R.step]+'</div></div><div class="pic" style="width:180px;height:180px;margin:0 auto 20px;font-size:90px;background:#16161a">'+(R.step>=4?'🔋':'📱')+'</div><div style="text-align:center"><button class="blue" style="font-size:24px;padding:22px 60px" data-a="repstep">Выполнить</button></div><div style="text-align:center;margin-top:16px"><button class="gray" data-a="repcancel">Отмена</button></div>';}
+function vBank(){
+  var on=S.net>Date.now(),T=[['s','Start (1 ч)','Базовый доступ',30],['p','Pro (24 ч)','Суточный безлимит',300],['u','Ultra (7 дней)','Для магнатов',1800]];
+  var h='<div class="big" style="font-size:46px">'+f(S.bal)+' ₪</div><div class="sub">'+(on?'🌐 Интернет: '+tl(S.net-Date.now()):'<span style="color:#f87171">🌐 Интернет не оплачен: майнинг стоит</span>')+'</div>';
+  h+='<div class="card" style="display:block;background:linear-gradient(160deg,#1f1f24,#0b0b0d);height:170px;position:relative"><b style="font-style:italic">PhoneBank</b><div style="position:absolute;left:18px;bottom:52px;font-size:21px;letter-spacing:3px;color:#c7c7cc">5375 **** **** 7777</div><div style="position:absolute;left:18px;bottom:16px;color:#8d8d93;letter-spacing:3px;font-size:13px">BLACK CARD</div><div style="position:absolute;right:18px;bottom:14px;display:flex"><i style="width:30px;height:30px;border-radius:50%;background:#a21caf"></i><i style="width:30px;height:30px;border-radius:50%;background:#2563eb;margin-left:-10px"></i></div></div>';
+  h+='<div class="card"><div><div class="gl">Вклад</div><div class="nm" style="margin:2px 0">'+f(S.dep)+' ₪</div><div style="color:#4ade80">+1.5% в день</div></div><div style="display:flex;flex-direction:column;gap:8px"><button class="gray" data-a="dep" data-k="100">+100</button><button class="gray" data-a="dep" data-k="1000">+1000</button><button class="gray" data-a="dep" data-k="out">Забрать всё</button></div></div>';
+  h+='<div class="card"><div><div class="gl">Кредит (лимит 20 000, +3% в день)</div><div class="nm" style="margin:2px 0">'+f(S.loan)+' ₪</div></div><div style="display:flex;flex-direction:column;gap:8px"><button class="gray" data-a="loan" data-k="1000">Взять 1 000</button><button class="gray" data-a="loan" data-k="5000">Взять 5 000</button><button class="gray" data-a="repay">Погасить</button></div></div>';
+  h+='<div class="hd">СЧЕТА И НАЛОГИ</div>';
+  [['elec','💡','Электроэнергия','Долг за телефоны'],['tax','🏛','Налог','Государственный сбор']].forEach(function(x){h+='<div class="card"><div><div class="nm" style="font-size:20px;margin:0">'+x[1]+' '+x[2]+'</div><div class="gl">'+x[3]+'</div></div><div style="text-align:right"><div style="color:#f87171;font-weight:700;margin-bottom:6px">'+f(S[x[0]])+' ₪</div><button class="gray" style="background:#fff;color:#000" data-a="pay" data-k="'+x[0]+'">Оплатить</button></div></div>';});
+  h+='<div class="hd">ИНТЕРНЕТ-ТАРИФЫ</div>';
+  T.forEach(function(x){h+='<div class="card"><div><div class="nm" style="font-size:20px;margin:0">'+x[1]+'</div><div class="gl">'+x[2]+'</div></div><button class="gray" data-a="net" data-k="'+x[0]+'">'+f(x[3])+' ₪</button></div>';});
+  return h;
+}
+function vBiz(){
+  return '<h1 style="text-align:center">Мастерская FixHub</h1><div class="sub">Свой бизнес по ремонту телефонов</div><div class="card" style="display:block;text-align:center"><div class="pic" style="margin:0 auto 14px;width:120px;height:120px;font-size:64px;background:#1b2238">🛠</div><div class="nm">Франшиза FixHub</div><div class="gl" style="margin-bottom:14px">Мастерская приносит +3 000 ₪ в день и делает ремонт ваших телефонов в сервисе бесплатно.</div>'+(S.biz?'<div style="color:#4ade80;font-weight:700">✅ Мастерская работает</div>':'<div style="margin-bottom:12px">Стоимость: <b style="color:#facc15">50 000 ₪</b></div><button class="blue" data-a="biz">Открыть мастерскую</button>')+'</div>';
+}
+function vTools(){
+  var it=[['tools','🧰','Набор Tools','5 ремонтов, осталось '+S.it.tools,100],['board','📟','Плата FlashBoard','3 прошивки, осталось '+S.it.board,700],['lap1','💻','Old Laptop','Для прошивки, шанс 60%',300],['lap2','💻','New Laptop','Для прошивки, шанс 80%',1500],['lap3','💻','Pro Laptop','Для прошивки, шанс 95%',3000]];
+  var h='<button class="back" data-a="back">← Бренды</button>';
+  it.forEach(function(x){var own=x[0].indexOf('lap')===0&&S.lap>=+x[0].slice(3);h+='<div class="card" style="border-radius:40px"><div style="display:flex;gap:12px;align-items:center"><div class="pic" style="width:60px;height:60px;font-size:30px;background:#2a2a2d">'+x[1]+'</div><div><div class="nm" style="font-size:19px;margin:0">'+x[2]+'</div><div class="gl">'+x[3]+'</div></div></div>'+(own?'<span style="color:#4ade80">Есть</span>':'<button class="blue" style="background:#22c55e;padding:12px 18px;font-size:16px" data-a="buyit" data-k="'+x[0]+'">'+f(x[4])+' ₪</button>')+'</div>';});
+  return h;
 }
 function vShop(){
   var h='<h1>🛒 Магазин</h1>';
-  if(!brand){h+='<div class="grid2">';Object.keys(BR).forEach(function(b){h+='<button class="pill" data-a="brand" data-k="'+b+'">'+BR[b][0]+' '+b+'</button>';});return h+'</div>';}
+  if(!brand){h+='<div class="grid2">';Object.keys(BR).forEach(function(b){h+='<button class="pill" data-a="brand" data-k="'+b+'">'+BR[b][0]+' '+b+'</button>';});return h+'<button class="pill" style="grid-column:span 2;color:#4ade80;background:#0e1f14" data-a="brand" data-k="__tools">🛠 Инструменты</button></div>';}
+  if(brand==='__tools')return h+vTools();
   h+='<button class="back" data-a="back">← Бренды</button>';
   P.filter(function(p){return p.b===brand;}).forEach(function(p){var q=qty[p.k]||1;
     h+=card(p,0,'<div class="qty"><button data-a="minus" data-k="'+p.k+'">−</button><b>'+q+'</b><button data-a="plus" data-k="'+p.k+'">+</button></div><button class="blue" data-a="buy" data-k="'+p.k+'">'+f(p.p*q)+' ₪</button>');});
   return h;
 }
 function vMine(){
-  var H=tot(function(p){return p.h;}),h='<h1>⚡ Майнинг</h1><div class="card" style="display:block"><div class="sub" style="margin:0">Мощность</div><div class="big" style="font-size:44px;margin:6px 0">'+H+' H/s</div><div class="sub">~'+f(H*103.7)+' ₪ в день · копится до 12 часов</div><div class="big" style="font-size:40px;margin:6px 0"><span id="pend">'+f(S.pend)+'</span> ₪</div><div style="text-align:center"><button class="blue" data-a="collect">Забрать</button></div></div>';
-  P.forEach(function(p){if(p.h&&S.inv[p.k])h+='<div class="card"><div><div class="nm" style="font-size:20px;margin:0">'+p.n+' ×'+S.inv[p.k]+'</div><div class="meta" style="margin:4px 0 0">⚡ '+p.h*S.inv[p.k]+' H/s</div></div></div>';});
-  return H?h:h+'<div class="mut">Купите телефон с H/s, и он начнёт приносить монеты.</div>';
+  var H=tot(eff),on=S.net>Date.now(),h='<div class="big" style="font-size:44px">'+(Math.round(H*10)/10)+' H/s</div><div class="sub">~'+f(H*103.7)+' ₪ в день · '+(on?'🌐 интернет '+tl(S.net-Date.now()):'<span style="color:#f87171">🌐 интернет не оплачен (Банк)</span>')+'</div><div class="card" style="display:block;text-align:center"><div class="mut">Накоплено</div><div class="big" style="font-size:40px;margin:6px 0"><span id="pend">'+f(S.pend)+'</span> ₪</div><button class="blue" data-a="collect">Забрать</button></div>';
+  P.forEach(function(p){var c=S.inv[p.k];if(p.h&&c)h+='<div class="card"><div><div class="nm" style="font-size:20px;margin:0">'+p.n+' ×'+c+'</div><div class="meta" style="margin:4px 0 0">⚡ '+(Math.round(eff(p)*c*10)/10)+' H/s · 🔋 '+Math.round(bat(p.k))+'%</div></div></div>';});
+  return H?h:h+'<div class="mut">Нет мощности: купите телефон, оплатите интернет или почините батарею.</div>';
 }
 function vGames(){
   if(sub==='clk')return '<button class="back" data-a="game" data-k="">← Игры</button><h1>⚡ Кликер</h1><div class="sub">Каждый тап даёт 1 ₪. Тапов: '+f(S.clk||0)+'</div><button class="tap" data-a="tap">👆</button><div class="big" style="font-size:36px;margin:0">'+f(S.bal)+' ₪</div>';
@@ -141,15 +194,35 @@ function loadLB(){
     a.slice(0,10).forEach(function(q,i){var r=document.createElement('div'),l=document.createElement('span'),v=document.createElement('b');l.textContent=(i+1)+'. '+q.n;v.textContent=f(q.w)+' ₪';if(q.id===uid)r.style.color='#facc15';r.appendChild(l);r.appendChild(v);el.appendChild(r);});
   }).catch(function(){});
 }
+function handleNew(a,k){
+  var p,x;
+  if(a==='dev'){dev=k;window.scrollTo(0,0);return true;}
+  if(a==='devback'){dev=null;return true;}
+  if(a==='rep'){if(S.it.tools<=0){toast('Нужен набор Tools: Магазин → Инструменты');return true;}S.it.tools--;R={k:dev,step:0,err:0,left:45};return true;}
+  if(a==='repstep'){if(!R)return true;hap();if(Math.random()<.85){R.step++;if(R.step>=9){S.bat[R.k]=100;toast('Батарея заменена: 100%');R=null;}}else{R.err++;if(R.err>=2){toast('Провал: ремонт сорвался');R=null;}}return true;}
+  if(a==='repcancel'){R=null;return true;}
+  if(a==='svc'){p=byK[dev];x=S.biz?0:Math.round(p.p*.15);if(S.bal<x){toast('Не хватает монет');return true;}S.bal-=x;S.bat[dev]=100;toast('Телефон отремонтирован');return true;}
+  if(a==='flash'){if(S.lap<1||S.it.board<1){toast('Нужны ноутбук и плата: Магазин → Инструменты');return true;}S.it.board--;if(Math.random()<[.6,.8,.95][S.lap-1]){S.fw[dev]=1;toast('Прошивка удалась!');}else if(Math.random()<.25){S.bat[dev]=0;toast('Кирпич! Нужен ремонт');}else toast('Не вышло, плата сгорела');return true;}
+  if(a==='sellit'){p=byK[dev];x=sellP(p);S.inv[dev]--;if(S.inv[dev]<=0){delete S.inv[dev];delete S.bat[dev];delete S.fw[dev];dev=null;}S.bal+=x;toast('Продано за '+f(x)+' ₪');return true;}
+  if(a==='dep'){if(k==='out'){S.bal+=S.dep;S.dep=0;}else{x=+k;if(S.bal<x){toast('Не хватает монет');return true;}S.bal-=x;S.dep+=x;}return true;}
+  if(a==='loan'){x=+k;if(S.loan+x>20000){toast('Лимит кредита 20 000 ₪');return true;}S.loan+=x;S.bal+=x;return true;}
+  if(a==='repay'){x=Math.min(S.loan,S.bal);S.loan-=x;S.bal-=x;return true;}
+  if(a==='pay'){x=Math.min(S[k],S.bal);S[k]-=x;S.bal-=x;toast('Оплачено '+f(x)+' ₪');return true;}
+  if(a==='net'){var T={s:[30,3600000],p:[300,86400000],u:[1800,604800000]}[k];if(S.bal<T[0]){toast('Не хватает монет');return true;}S.bal-=T[0];S.net=Math.max(Date.now(),S.net)+T[1];toast('Интернет оплачен');return true;}
+  if(a==='buyit'){var C2={tools:100,board:700,lap1:300,lap2:1500,lap3:3000}[k];if(S.bal<C2){toast('Не хватает монет');return true;}S.bal-=C2;if(k==='tools')S.it.tools+=5;else if(k==='board')S.it.board+=3;else S.lap=Math.max(S.lap,+k.slice(3));toast('Куплено');return true;}
+  if(a==='biz'){if(S.bal<50000){toast('Нужно 50 000 ₪');return true;}S.bal-=50000;S.biz=1;toast('Мастерская открыта');return true;}
+  return false;
+}
 function render(){
-  var v={home:vHome,shop:vShop,mine:vMine,games:vGames,prof:vProf};
-  $('app').innerHTML=v[tab]();
-  var nb=document.querySelectorAll('nav button');for(var i=0;i<nb.length;i++)nb[i].classList.toggle('on',nb[i].dataset.t===tab);
+  var v={home:vHome,shop:vShop,mine:vMine,games:vGames,prof:vProf,bank:vBank,biz:vBiz},grp=['home','mine','bank','biz'].indexOf(tab)>=0;
+  $('top').innerHTML=grp&&!dev&&!R?'<div class="tabs">'+[['home','Главная'],['mine','Майнинг'],['bank','Банк'],['biz','Бизнес']].map(function(x){return '<button data-a="tab" data-t="'+x[0]+'"'+(tab===x[0]?' class="on"':'')+'>'+x[1]+'</button>';}).join('')+'</div>':'';
+  $('app').innerHTML=R?vRep():(tab==='home'&&dev?vDev():v[tab]());
+  var nb=document.querySelectorAll('nav button'),cur=grp?'home':tab;for(var i=0;i<nb.length;i++)nb[i].classList.toggle('on',nb[i].dataset.t===cur);
   if(tab==='prof'){$('pn').textContent=uname;loadLB();}
 }
 document.addEventListener('click',function(e){
-  var el=e.target.closest('[data-a]');if(!el)return;var a=el.dataset.a,k=el.dataset.k;accrue();
-  if(a==='tab'){tab=el.dataset.t;brand=null;sub=null;window.scrollTo(0,0);}
+  var el=e.target.closest('[data-a]');if(!el)return;var a=el.dataset.a,k=el.dataset.k;accrue();if(handleNew(a,k)){save();render();return;}
+  if(a==='tab'){tab=el.dataset.t;brand=null;sub=null;dev=null;window.scrollTo(0,0);}
   else if(a==='brand'){brand=k;window.scrollTo(0,0);}
   else if(a==='back')brand=null;
   else if(a==='plus')qty[k]=Math.min(99,(qty[k]||1)+1);
@@ -165,10 +238,10 @@ document.addEventListener('click',function(e){
   else if(a==='flip'){if(S.bal<bet){toast('Не хватает монет');return;}var w=Math.random()<.5,nm=w?'Орёл':'Решка';if((side==='h')===w){S.bal+=bet;msg='✅ '+nm+'! +'+bet+' ₪';}else{S.bal-=bet;msg='❌ '+nm+'. −'+bet+' ₪';}hap();}
   save();render();
 });
-setInterval(function(){accrue();var e=$('pend');if(e)e.textContent=f(S.pend);},1000);
+setInterval(function(){accrue();var e=$('pend');if(e)e.textContent=f(S.pend);if(R){R.left--;var t=$('rt');if(t)t.textContent=R.left;if(R.left<=0){R=null;toast('Время вышло');render();}}},1000);
 accrue();render();
 fetch(DB+'/phones/'+encodeURIComponent(uid)+'.json').then(function(r){return r.json();}).then(function(d){
-  if(d&&d.S&&typeof d.S.bal==='number'){S=d.S;S.inv=S.inv||{};mig();accrue();ls('ph-state',JSON.stringify(S));render();}
+  if(d&&d.S&&typeof d.S.bal==='number'){S=d.S;S.inv=S.inv||{};mig();norm();accrue();ls('ph-state',JSON.stringify(S));render();}
 }).catch(function(){}).then(function(){loaded=true;push();});
 })();
 </script>
