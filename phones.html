@@ -92,7 +92,7 @@ var now0=Date.now();
 var S={bal:500,inv:{galaxys1:1},pend:0,t:now0,nextDay:now0+DAY_MS,clk:0,loanApproved:false,loanReq:false};
 try{var o=JSON.parse(ls('ph-state')||'null');if(o&&typeof o.bal==='number')S=o;}catch(e){}
 S.inv=S.inv||{};mig();norm();
-var tab='home',dev=null,R=null,brand=null,sub=null,qty={},side='h',bet=10,msg='',loaded=false,dirty=false,tm=null,tt=null,adminList=[];
+var tab='home',dev=null,R=null,brand=null,sub=null,qty={},side='h',bet=10,msg='',loaded=false,dirty=false,tm=null,tt=null;
 var f=function(n){return Math.floor(n).toLocaleString('ru-RU');},day=function(h){return Math.round(h*103.7);},sell=function(p){return Math.round(p.p*.7);};
 function norm(){
   var n=Date.now();
@@ -164,11 +164,30 @@ function svgPic(p){
   else fr='<circle cx="57" cy="22.5" r="2" fill="#000"/>';
   return '<svg viewBox="0 0 100 100" width="100%" height="100%"><defs><linearGradient id="g'+bi+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+c[1]+'"/><stop offset="1" stop-color="'+c[2]+'"/></linearGradient></defs><rect x="14" y="10" width="46" height="82" rx="8" fill="'+c[0]+'" stroke="#0004"/>'+cam+'<rect x="34" y="14" width="46" height="82" rx="8" fill="#0b0b0d" stroke="#555"/><g style="filter:hue-rotate('+(hu-25)+'deg)"><rect x="37" y="'+(t?18:22)+'" width="40" height="'+(t?74:62)+'" rx="5" fill="url(#g'+bi+')"/></g>'+fr+'</svg>';
 }
+function handlePicError(imgEl,k){
+  if(!imgEl||!byK[k])return;
+  var step=+(imgEl.getAttribute('data-fb-step')||'0');
+  if(step===0){
+    imgEl.setAttribute('data-fb-step','1');
+    imgEl.src=IMG_DIR+k+'.jpg';
+    return;
+  }
+  if(step===1){
+    imgEl.setAttribute('data-fb-step','2');
+    imgEl.src=IMG_DIR+k+'.webp';
+    return;
+  }
+  imgEl.onerror=null;
+  var wrap=document.createElement('div');
+  wrap.style.cssText='width:100%;height:100%';
+  wrap.innerHTML=svgPic(byK[k]);
+  if(imgEl.parentNode)imgEl.parentNode.replaceChild(wrap,imgEl);
+}
+window.__phImgErr=handlePicError;
 function pic(p){
   var url=IMG[p.k]||(IMG_DIR+p.k+'.png');
   var safeAlt=String(p.n).replace(/"/g,'&quot;');
-  var fb=svgPic(p).replace(/"/g,'&quot;');
-  return '<img src="'+url+'" alt="'+safeAlt+'" loading="lazy" style="width:100%;height:100%;object-fit:contain;border-radius:18px" onerror="this.onerror=null;this.outerHTML=''+fb+''">';
+  return '<img src="'+url+'" alt="'+safeAlt+'" data-fb-step="0" loading="lazy" style="width:100%;height:100%;object-fit:contain;border-radius:18px" onerror="window.__phImgErr(this,''+p.k+'')">';
 }
 function card(p,c,extra){
   var b=BR[p.b];
