@@ -109,7 +109,7 @@ var now0=Date.now();
 var S={bal:500,inv:{galaxys1:1},pend:0,t:now0,nextDay:now0+DAY_MS,clk:0,loanApproved:false,loanReq:false};
 try{var o=JSON.parse(ls('ph-state')||'null');if(o&&typeof o.bal==='number')S=o;}catch(e){}
 S.inv=S.inv||{};mig();norm();
-var tab='home',dev=null,R=null,brand=null,sub=null,qty={},side='h',bet=10,msg='',loaded=false,warned=false,tm=null,tt=null,adminData=null,adminAt=0,lbData=null,lbAt=0,trId='',trAmt='',sending=false;
+var tab='home',dev=null,R=null,brand=null,sub=null,qty={},side='h',bet=10,msg='',loaded=false,warned=false,tm=null,tt=null,adminData=null,adminAt=0,lbData=null,lbAt=0,trId='',trAmt='',sending=false,roul=null;
 var f=function(n){return Math.floor(n).toLocaleString('ru-RU');},day=function(h){return Math.round(h*103.7);},sell=function(p){return Math.round(p.p*.7);};
 function norm(){
   var n=Date.now(),k;
@@ -172,7 +172,15 @@ function clean(){var c=JSON.parse(JSON.stringify(S));delete c.loanApproved;delet
 function push(){if(!loaded)return;fetch(DB+'/phones/'+encodeURIComponent(uid)+'.json',{method:'PATCH',body:JSON.stringify({name:uname.slice(0,20),nw:netWorth(),S:clean()})}).catch(function(){});}
 function save(){S.rev=(S.rev||0)+1;ls('ph-state',JSON.stringify(clean()));clearTimeout(tm);tm=setTimeout(push,800);}
 var BC={'Apple':['#cfd3d9','#f472b6','#7c3aed'],'Samsung':['#1f2a44','#38bdf8','#1d4ed8'],'Xiaomi':['#e5e7eb','#fb923c','#db2777'],'OnePlus':['#b91c1c','#f87171','#1e3a8a'],'Nothing':['#3a3d44','#ef4444','#111827'],'Google Pixel':['#2b2b2e','#60a5fa','#1e293b'],'Huawei':['#111827','#f43f5e','#7c3aed'],'Sony':['#1f2937','#22d3ee','#312e81'],'Motorola':['#1e3a5f','#facc15','#dc2626'],'Nokia':['#164e63','#38bdf8','#0f766e'],'Realme':['#facc15','#f59e0b','#111827'],'Oppo':['#166534','#4ade80','#065f46'],'Vivo':['#1d4ed8','#60a5fa','#7c3aed'],'Honor':['#0c4a6e','#38bdf8','#1d4ed8'],'Asus ROG':['#111111','#ef4444','#7f1d1d']};
+var MISS={};
+window.pimg=function(el){var u=el.getAttribute('src');MISS[u]=1;var c=(el.getAttribute('data-c')||'').split(',').filter(function(x){return x&&!MISS[x];});if(c.length){el.setAttribute('data-c',c.slice(1).join(','));el.setAttribute('src',c[0]);}else if(el.parentNode)el.parentNode.removeChild(el);};
+window.pload=function(el){if(el.previousSibling&&el.previousSibling.style)el.previousSibling.style.display='none';};
 function pic(p){
+  var c=[p.k+'.png',p.b.toLowerCase().replace(/[^a-z0-9]/g,'')+'.png'].filter(function(x){return !MISS[x];});
+  if(!c.length)return picSvg(p);
+  return '<div style="position:relative;width:100%;height:100%">'+picSvg(p)+'<img src="'+c[0]+'" data-c="'+c.slice(1).join(',')+'" alt="" onerror="pimg(this)" onload="pload(this)" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain"></div>';
+}
+function picSvg(p){
   var c=BC[p.b],bi=Object.keys(BC).indexOf(p.b),t=p.p<400?0:p.p<1500?1:2,hu=0,i,cam='',fr='';
   for(i=0;i<p.k.length;i++)hu=(hu*31+p.k.charCodeAt(i))%50;
   if(p.b==='Apple'){cam=t?'<rect x="19" y="15" width="20" height="20" rx="5" fill="#0005"/><circle cx="25.5" cy="21.5" r="3.6" fill="#15151a"/><circle cx="33.5" cy="21.5" r="3.6" fill="#15151a"/>'+(t>1?'<circle cx="29.5" cy="29.5" r="3.6" fill="#15151a"/>':''):'<circle cx="26" cy="20" r="3.6" fill="#15151a"/>';cam+='<circle cx="37" cy="52" r="4" fill="#0003"/>';}
@@ -256,11 +264,32 @@ function vMine(){
   P.forEach(function(p){var c=S.inv[p.k];if(p.h&&c){var eVal=Math.round(eff(p)*c*10)/10;h+='<div class="card"><div><div class="nm" style="font-size:20px;margin:0">'+p.n+' ×'+c+'</div><div class="meta" style="margin:4px 0 0;color:'+(eVal===0?'#f87171':'#4ade80')+'">⚡ '+eVal+' H/s · 🔋 '+Math.round(bat(p.k))+'%</div></div></div>';}});
   return H?h:h+'<div class="mut">Нет активной мощности: купите телефон, оплатите интернет или почините разряженную батарею.</div>';
 }
+var TIERS=[{n:'Старт',e:'🥉',lo:50,hi:500,cost:200},{n:'Классика',e:'🥈',lo:500,hi:3000,cost:900},{n:'Премиум',e:'🥇',lo:3000,hi:14000,cost:4000}];
+function tierPool(t){return P.filter(function(p){return p.p>=t.lo&&p.p<=t.hi;});}
+function pickPrize(t){var a=tierPool(t),w=a.map(function(p){return 1/p.p;}),s=0,i;for(i=0;i<w.length;i++)s+=w[i];var r=Math.random()*s;for(i=0;i<a.length-1;i++){r-=w[i];if(r<=0)break;}return a[i];}
+function vRoul(){
+  var h='<button class="back" data-a="game" data-k="">← Игры</button><h1>🎡 Рулетки</h1>';
+  if(roul){
+    var t=TIERS[roul.tier],pz=byK[roul.prize];
+    h+='<div style="overflow:hidden;position:relative;border-radius:22px;background:#121214;padding:14px 0;margin-bottom:14px"><div id="strip" style="display:flex;transition:transform 3.4s cubic-bezier(.12,.7,.15,1);transform:translateX(0)">';
+    roul.strip.forEach(function(k){var q=byK[k];h+='<div style="flex:none;width:96px;padding:0 6px;text-align:center"><div class="pic" style="width:84px;height:84px;background:'+BR[q.b][1]+'">'+pic(q)+'</div><div style="font-size:11px;color:#c7c7cc;margin-top:4px;height:28px;overflow:hidden">'+q.n+'</div></div>';});
+    h+='</div><div style="position:absolute;left:50%;top:0;bottom:0;width:3px;background:#facc15;transform:translateX(-50%)"></div></div>';
+    if(roul.phase==='spin')return h+'<div class="msg">Крутим…</div>';
+    h+='<div class="msg" style="color:'+C[pz.r]+'">Выпало: '+pz.n+'!</div>'+card(pz,0,'<div class="gl">Добавлен в инвентарь</div>');
+    h+='<div style="text-align:center"><button class="blue" data-a="roulspin" data-k="'+roul.tier+'">Ещё раз за '+f(t.cost)+' ₪</button></div><div style="text-align:center;margin-top:12px"><button class="gray" data-a="roulback">Все рулетки</button></div>';
+    return h;
+  }
+  h+='<div class="sub">Баланс: '+f(S.bal)+' ₪</div>';
+  TIERS.forEach(function(t,i){h+='<div class="card"><div><div class="nm" style="margin:0">'+t.e+' '+t.n+'</div><div class="gl">Призы: телефоны от '+f(t.lo)+' до '+f(t.hi)+' ₪ ('+tierPool(t).length+' моделей)</div></div><button class="blue" data-a="roulspin" data-k="'+i+'">'+f(t.cost)+' ₪</button></div>';});
+  return h+'<div class="mut">Дешёвые модели выпадают чаще дорогих.</div>';
+}
+function startReel(){var s=$('strip');if(!s)return;var w=(s.parentNode&&s.parentNode.clientWidth)||320;s.style.transform='translateX(-'+Math.round(26*96+48-w/2+Math.random()*40-20)+'px)';}
 function vGames(){
+  if(sub==='roul')return vRoul();
   if(sub==='clk')return '<button class="back" data-a="game" data-k="">← Игры</button><h1>⚡ Кликер</h1><div class="sub">Каждый тап даёт 1 ₪. Тапов: '+f(S.clk||0)+'</div><button class="tap" data-a="tap">👆</button><div class="big" style="font-size:36px;margin:0">'+f(S.bal)+' ₪</div>';
   if(sub==='flip'){var b=function(v){return '<button class="gray'+(bet===v?' sel':'')+'" data-a="bet" data-k="'+v+'">'+v+' ₪</button>';},s=function(v,t){return '<button class="gray'+(side===v?' sel':'')+'" data-a="side" data-k="'+v+'">'+t+'</button>';};
     return '<button class="back" data-a="game" data-k="">← Игры</button><h1>🪙 Монетка</h1><div class="sub">Баланс: '+f(S.bal)+' ₪. Угадали: +ставка, нет: −ставка</div><div class="row">'+s('h','Орёл')+s('t','Решка')+'</div><div class="row">'+b(10)+b(50)+b(100)+b(500)+'</div><div class="msg">'+msg+'</div><div style="text-align:center"><button class="blue" data-a="flip">Бросить</button></div>';}
-  var G=[['clk','⚡','Кликер','#1f3a24'],['flip','🪙','Монетка','#3a2f10'],['x','♠️','Блэкджек','#1d1735'],['x','🍒','Слоты','#2a2508'],['x','📦','Кейсы','#2b1418'],['x','⚔️','Арена','#12313a']];
+  var G=[['clk','⚡','Кликер','#1f3a24'],['flip','🪙','Монетка','#3a2f10'],['x','♠️','Блэкджек','#1d1735'],['x','🍒','Слоты','#2a2508'],['roul','🎡','Рулетки','#2b1418'],['x','⚔️','Арена','#12313a']];
   var h='<h1>🎮 Игры</h1><div class="grid3">';
   G.forEach(function(g){h+='<div><button class="ico" style="background:'+g[3]+'" data-a="'+(g[0]==='x'?'soon':'game')+'" data-k="'+g[0]+'">'+g[1]+'</button><div class="gl">'+g[2]+'</div></div>';});
   return h+'</div>';
@@ -356,6 +385,18 @@ function handleNew(a,k,el){
   if(a==='flash'){if(S.lap<1||S.it.board<1){toast('Нужны ноутбук и плата: Магазин → Инструменты');return true;}S.it.board--;if(Math.random()<[.6,.8,.95][S.lap-1]){S.fw[dev]=fwn(dev)+1;toast('Прошивка удалась!');}else if(Math.random()<.25){S.bat[dev]=0;toast('Кирпич! Нужен ремонт');}else toast('Не вышло, плата сгорела');return true;}
   if(a==='sellit'){p=byK[dev];x=sellP(p);var allFw=fwn(dev)>=S.inv[dev];S.inv[dev]--;if(S.inv[dev]<=0){delete S.inv[dev];delete S.bat[dev];delete S.fw[dev];dev=null;}else if(allFw)S.fw[dev]=S.inv[dev];S.bal+=x;toast('Продано за '+f(x)+' ₪');return true;}
   if(a==='dep'){if(k==='out'){S.bal+=S.dep;S.dep=0;}else{x=+k;if(S.bal<x){toast('Не хватает монет');return true;}S.bal-=x;S.dep+=x;}return true;}
+  if(a==='game'&&k==='roul'){if(!(roul&&roul.phase==='spin'))roul=null;sub='roul';return true;}
+  if(a==='roulback'){if(!(roul&&roul.phase==='spin'))roul=null;return true;}
+  if(a==='roulspin'){
+    if(roul&&roul.phase==='spin')return true;
+    var t=TIERS[+k];if(!t)return true;
+    if(S.bal<t.cost){toast('Не хватает монет');return true;}
+    var prize=pickPrize(t),strip=[],i;
+    for(i=0;i<32;i++)strip.push(i===26?prize.k:pickPrize(t).k);
+    S.bal-=t.cost;var oc=S.inv[prize.k]||0;if(oc)S.bat[prize.k]=(bat(prize.k)*oc+100)/(oc+1);S.inv[prize.k]=oc+1;
+    roul={tier:+k,prize:prize.k,strip:strip,phase:'spin',timer:null};hap();
+    return true;
+  }
   if(a==='pick'){trId=String(k).replace(/\D/g,'');return true;}
   if(a==='copyid'){try{navigator.clipboard.writeText(myId());toast('ID скопирован');}catch(e){toast('Ваш ID: '+myId());}return true;}
   if(a==='send'){
@@ -435,6 +476,10 @@ function render(){
   var v={home:vHome,shop:vShop,mine:vMine,games:vGames,prof:vProf,bank:vBank,biz:vBiz},grp=['home','mine','bank','biz'].indexOf(tab)>=0;
   $('top').innerHTML=grp&&!dev&&!R?'<div class="tabs">'+[['home','Главная'],['mine','Майнинг'],['bank','Банк'],['biz','Бизнес']].map(function(x){return '<button data-a="tab" data-t="'+x[0]+'"'+(tab===x[0]?' class="on"':'')+'>'+x[1]+'</button>';}).join('')+'</div>':'';
   $('app').innerHTML=R?vRep():(tab==='home'&&dev?vDev():v[tab]());
+  if(roul&&roul.phase==='spin'&&tab==='games'&&sub==='roul'){
+    if(!roul.timer){var rr=roul;rr.timer=setTimeout(function(){rr.phase='done';render();},3700);}
+    if(typeof requestAnimationFrame==='function')requestAnimationFrame(function(){requestAnimationFrame(startReel);});else startReel();
+  }
   var nb=document.querySelectorAll('nav button'),cur=grp?'home':tab;for(var i=0;i<nb.length;i++)nb[i].classList.toggle('on',nb[i].dataset.t===cur);
   if(tab==='prof'){$('pn').textContent=uname;loadLB(false);}
   if(tab==='bank')loadLB(false);if(tab==='bank'&&isAdmin){loadAdmin(false);}
