@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Phone Hunter</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#000;color:#fff;font-family:-apple-system,"Segoe UI",Roboto,sans-serif;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px calc(110px + env(safe-area-inset-bottom,0px))}
+h1{font-size:32px;margin:6px 0 14px}
+.big{font-size:54px;font-weight:800;text-align:center;margin:20px 0 4px}
+.sub{color:#8d8d93;text-align:center;margin-bottom:18px}
+.card{background:#121214;border:1px solid #232326;border-radius:26px;padding:16px 18px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.rar{font-size:13px;font-weight:700;letter-spacing:.5px}
+.nm{font-size:24px;font-weight:700;margin:4px 0 8px}
+.meta{color:#4ade80;font-size:15px;margin-bottom:10px}.meta i{color:#facc15;font-style:normal}
+.pic{width:110px;height:110px;border-radius:24px;display:flex;align-items:center;justify-content:center;font-size:58px;flex:none}
+button{font:inherit;color:#fff;border:0;cursor:pointer}
+.blue{background:#3b82f6;border-radius:30px;padding:14px 26px;font-size:18px;font-weight:700}
+.gray{background:#2a2a2d;border-radius:30px;padding:10px 18px;font-size:15px;font-weight:600}
+.qty{display:flex;align-items:center;gap:14px;margin-bottom:12px;font-size:20px}
+.qty button{width:44px;height:44px;border-radius:50%;background:#2a2a2d;font-size:22px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;text-align:center}
+.pill{background:#1c1c1e;border-radius:40px;padding:22px 10px;font-size:20px;font-weight:600}
+.gold{background:linear-gradient(90deg,#f7dd8a,#ecc863);color:#222;grid-column:span 2}
+.ico{width:100%;aspect-ratio:1;border-radius:28px;display:flex;align-items:center;justify-content:center;font-size:42px;margin-bottom:8px}
+.gl{font-size:14px;color:#c7c7cc}
+.back{color:#3b82f6;background:#101a2e;border-radius:30px;padding:12px 22px;font-size:18px;font-weight:600;margin-bottom:14px}
+.tap{width:230px;height:230px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#7dd3fc,#3b82f6);font-size:80px;display:block;margin:30px auto}
+.row{display:flex;gap:10px;justify-content:center;margin:12px 0;flex-wrap:wrap}
+.sel{outline:2px solid #facc15}
+.msg{text-align:center;font-size:20px;font-weight:700;min-height:30px;margin:10px 0}
+.lb div{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #232326}
+.mut{color:#8d8d93;text-align:center}
+nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));background:rgba(44,44,48,.92);backdrop-filter:blur(14px);border-radius:36px;display:flex;padding:6px}
+nav button{flex:1;background:none;color:#8d8d93;font-size:12px;padding:8px 0;border-radius:30px}
+nav button span{display:block;font-size:24px}
+nav button.on{background:#3a3a3e;color:#3b82f6}
+#toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);left:50%;transform:translateX(-50%);background:#2a2a2d;padding:12px 22px;border-radius:24px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast"></div>
+<nav>
+<button data-a="tab" data-t="home"><span>🏠</span>Главная</button>
+<button data-a="tab" data-t="shop"><span>🛒</span>Магазин</button>
+<button data-a="tab" data-t="mine"><span>⚡</span>Майнинг</button>
+<button data-a="tab" data-t="games"><span>🎮</span>Игры</button>
+<button data-a="tab" data-t="prof"><span>👤</span>Профиль</button>
+</nav>
+<script>
+(function(){
+var DB='https://coin1488-3f263-default-rtdb.firebaseio.com',tg=window.Telegram&&window.Telegram.WebApp,$=function(i){return document.getElementById(i)};
+try{tg.ready();tg.expand();}catch(e){}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){}return v;}
+var U=null;try{U=tg.initDataUnsafe.user;}catch(e){}
+var uid=U&&U.id?'tg'+U.id:(ls('ph-uid')||ls('ph-uid','w'+Math.random().toString(36).slice(2,10))),uname=(U&&(U.first_name||U.username))||'Игрок';
+var R=['ШИРПОТРЕБ','НЕОБЫЧНЫЙ','РЕДКИЙ','ЛЕГЕНДАРНЫЙ'],C=['#8d8d93','#4ade80','#facc15','#f87171'];
+var BR={'Apple':['🍏','#3a3a3c'],'Samsung':['🌌','#1e3a8a'],'Xiaomi':['🟠','#7c2d12'],'OnePlus':['🔴','#7f1d1d'],'Nothing':['⚪','#374151'],'Google Pixel':['🔵','#1e40af'],'Huawei':['🌺','#831843']};
+var P=[
+{k:'ip2',b:'Apple',n:'iPhone 2G',r:0,p:1000,h:8},{k:'ip3',b:'Apple',n:'iPhone 3G',r:0,p:100,h:1},
+{k:'s1',b:'Samsung',n:'Galaxy S1',r:0,p:50,h:0},{k:'s2',b:'Samsung',n:'Galaxy S2',r:0,p:100,h:1},
+{k:'mi8',b:'Xiaomi',n:'Mi 8',r:1,p:700,h:6},{k:'mi8p',b:'Xiaomi',n:'Mi 8 Pro',r:1,p:800,h:6},
+{k:'op1',b:'OnePlus',n:'OnePlus One',r:0,p:300,h:2},{k:'op5',b:'OnePlus',n:'OnePlus 5T',r:1,p:500,h:4},
+{k:'nt1',b:'Nothing',n:'Nothing Phone 1',r:1,p:1000,h:8},{k:'nt2',b:'Nothing',n:'Nothing Phone 2',r:2,p:2500,h:20},
+{k:'px3',b:'Google Pixel',n:'Pixel 3',r:1,p:400,h:3},{k:'px3x',b:'Google Pixel',n:'Pixel 3 XL',r:1,p:450,h:4},
+{k:'hp20',b:'Huawei',n:'Huawei P20 Pro',r:1,p:500,h:4},{k:'hm20',b:'Huawei',n:'Huawei Mate 20',r:1,p:600,h:5}
+];
+var byK={};P.forEach(function(p){byK[p.k]=p;});
+var S={bal:500,inv:{s1:1},pend:0,t:Date.now(),clk:0};
+try{var o=JSON.parse(ls('ph-state')||'null');if(o&&typeof o.bal==='number')S=o;}catch(e){}
+S.inv=S.inv||{};
+var tab='home',brand=null,sub=null,qty={},side='h',bet=10,msg='',loaded=false,tm=null,tt=null;
+var f=function(n){return Math.floor(n).toLocaleString('ru-RU');},day=function(h){return Math.round(h*103.7);},sell=function(p){return Math.round(p.p*.7);};
+function tot(fn){var s=0;for(var k in S.inv){if(byK[k])s+=fn(byK[k])*S.inv[k];}return s;}
+function rate(){return tot(function(p){return p.h;})*103.7/86400;}
+function accrue(){var n=Date.now(),dt=Math.min((n-S.t)/1000,43200),r=rate();S.pend=Math.min((S.pend||0)+r*dt,r*43200);S.t=n;}
+function toast(t){var e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){e.classList.remove('on');},1600);}
+function hap(){try{tg.HapticFeedback.impactOccurred('light');}catch(e){}}
+function push(){if(!loaded)return;fetch(DB+'/phones/'+encodeURIComponent(uid)+'.json',{method:'PUT',body:JSON.stringify({name:uname.slice(0,20),nw:Math.floor(S.bal+tot(function(p){return p.p;})),S:S})}).catch(function(){});}
+function save(){ls('ph-state',JSON.stringify(S));clearTimeout(tm);tm=setTimeout(push,800);}
+function card(p,c,extra){
+  var b=BR[p.b];
+  return '<div class="card"><div><div class="rar" style="color:'+C[p.r]+'">'+R[p.r]+' | '+f(p.p)+'₪</div><div class="nm">'+p.n+(c>1?' ×'+c:'')+'</div><div class="meta">'+(p.h?'⚡ '+p.h+' H/s · <i>~'+day(p.h)+' ₪/день</i>':'📱 Смартфон')+'</div>'+extra+'</div><div class="pic" style="background:'+b[1]+'">📱</div></div>';
+}
+function vHome(){
+  var n=tot(function(){return 1;}),h='<div class="big">'+f(S.bal)+' ₪</div><div class="sub">Телефонов: '+n+' · стоимость '+f(tot(function(p){return p.p;}))+' ₪</div><h1>Инвентарь</h1>';
+  P.forEach(function(p){var c=S.inv[p.k];if(c)h+=card(p,c,'<button class="gray" data-a="sell" data-k="'+p.k+'">Продать за '+f(sell(p))+' ₪</button>');});
+  return n?h:h+'<div class="mut">Пусто. Загляните в магазин.</div>';
+}
+function vShop(){
+  var h='<h1>🛒 Магазин</h1>';
+  if(!brand){h+='<div class="grid2">';Object.keys(BR).forEach(function(b){h+='<button class="pill" data-a="brand" data-k="'+b+'">'+BR[b][0]+' '+b+'</button>';});return h+'</div>';}
+  h+='<button class="back" data-a="back">← Бренды</button>';
+  P.filter(function(p){return p.b===brand;}).forEach(function(p){var q=qty[p.k]||1;
+    h+=card(p,0,'<div class="qty"><button data-a="minus" data-k="'+p.k+'">−</button><b>'+q+'</b><button data-a="plus" data-k="'+p.k+'">+</button></div><button class="blue" data-a="buy" data-k="'+p.k+'">'+f(p.p*q)+' ₪</button>');});
+  return h;
+}
+function vMine(){
+  var H=tot(function(p){return p.h;}),h='<h1>⚡ Майнинг</h1><div class="card" style="display:block"><div class="sub" style="margin:0">Мощность</div><div class="big" style="font-size:44px;margin:6px 0">'+H+' H/s</div><div class="sub">~'+f(H*103.7)+' ₪ в день · копится до 12 часов</div><div class="big" style="font-size:40px;margin:6px 0"><span id="pend">'+f(S.pend)+'</span> ₪</div><div style="text-align:center"><button class="blue" data-a="collect">Забрать</button></div></div>';
+  P.forEach(function(p){if(p.h&&S.inv[p.k])h+='<div class="card"><div><div class="nm" style="font-size:20px;margin:0">'+p.n+' ×'+S.inv[p.k]+'</div><div class="meta" style="margin:4px 0 0">⚡ '+p.h*S.inv[p.k]+' H/s</div></div></div>';});
+  return H?h:h+'<div class="mut">Купите телефон с H/s, и он начнёт приносить монеты.</div>';
+}
+function vGames(){
+  if(sub==='clk')return '<button class="back" data-a="game" data-k="">← Игры</button><h1>⚡ Кликер</h1><div class="sub">Каждый тап даёт 1 ₪. Тапов: '+f(S.clk||0)+'</div><button class="tap" data-a="tap">👆</button><div class="big" style="font-size:36px;margin:0">'+f(S.bal)+' ₪</div>';
+  if(sub==='flip'){var b=function(v){return '<button class="gray'+(bet===v?' sel':'')+'" data-a="bet" data-k="'+v+'">'+v+' ₪</button>';},s=function(v,t){return '<button class="gray'+(side===v?' sel':'')+'" data-a="side" data-k="'+v+'">'+t+'</button>';};
+    return '<button class="back" data-a="game" data-k="">← Игры</button><h1>🪙 Монетка</h1><div class="sub">Баланс: '+f(S.bal)+' ₪. Угадали: +ставка, нет: −ставка</div><div class="row">'+s('h','Орёл')+s('t','Решка')+'</div><div class="row">'+b(10)+b(50)+b(100)+b(500)+'</div><div class="msg">'+msg+'</div><div style="text-align:center"><button class="blue" data-a="flip">Бросить</button></div>';}
+  var G=[['clk','⚡','Кликер','#1f3a24'],['flip','🪙','Монетка','#3a2f10'],['x','♠️','Блэкджек','#1d1735'],['x','🍒','Слоты','#2a2508'],['x','📦','Кейсы','#2b1418'],['x','⚔️','Арена','#12313a']];
+  var h='<h1>🎮 Игры</h1><div class="grid3">';
+  G.forEach(function(g){h+='<div><button class="ico" style="background:'+g[3]+'" data-a="'+(g[0]==='x'?'soon':'game')+'" data-k="'+g[0]+'">'+g[1]+'</button><div class="gl">'+g[2]+'</div></div>';});
+  return h+'</div>';
+}
+function vProf(){
+  return '<h1>👤 Профиль</h1><div class="card" style="display:block"><div class="nm" id="pn"></div><div class="meta" style="color:#c7c7cc">Баланс: '+f(S.bal)+' ₪<br>Телефонов: '+tot(function(){return 1;})+'<br>Мощность: '+tot(function(p){return p.h;})+' H/s<br>Общее состояние: '+f(S.bal+tot(function(p){return p.p;}))+' ₪</div></div><h1 style="font-size:24px">🏆 Рейтинг</h1><div class="card lb" style="display:block" id="lb"><div class="mut">Загрузка…</div></div>';
+}
+function loadLB(){
+  fetch(DB+'/phones.json').then(function(r){return r.json();}).then(function(d){
+    var el=$('lb');if(!el)return;var a=Object.keys(d||{}).filter(function(k){return d[k]&&typeof d[k]==='object';}).map(function(k){return{id:k,n:String(d[k].name||'Игрок').slice(0,20),w:+d[k].nw||0};});
+    a.sort(function(x,y){return y.w-x.w;});el.textContent='';
+    a.slice(0,10).forEach(function(q,i){var r=document.createElement('div'),l=document.createElement('span'),v=document.createElement('b');l.textContent=(i+1)+'. '+q.n;v.textContent=f(q.w)+' ₪';if(q.id===uid)r.style.color='#facc15';r.appendChild(l);r.appendChild(v);el.appendChild(r);});
+  }).catch(function(){});
+}
+function render(){
+  var v={home:vHome,shop:vShop,mine:vMine,games:vGames,prof:vProf};
+  $('app').innerHTML=v[tab]();
+  var nb=document.querySelectorAll('nav button');for(var i=0;i<nb.length;i++)nb[i].classList.toggle('on',nb[i].dataset.t===tab);
+  if(tab==='prof'){$('pn').textContent=uname;loadLB();}
+}
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-a]');if(!el)return;var a=el.dataset.a,k=el.dataset.k;accrue();
+  if(a==='tab'){tab=el.dataset.t;brand=null;sub=null;window.scrollTo(0,0);}
+  else if(a==='brand'){brand=k;window.scrollTo(0,0);}
+  else if(a==='back')brand=null;
+  else if(a==='plus')qty[k]=Math.min(99,(qty[k]||1)+1);
+  else if(a==='minus')qty[k]=Math.max(1,(qty[k]||1)-1);
+  else if(a==='buy'){var p=byK[k],q=qty[k]||1,c=p.p*q;if(S.bal<c){toast('Не хватает монет');return;}S.bal-=c;S.inv[k]=(S.inv[k]||0)+q;qty[k]=1;toast('Куплено: '+p.n+(q>1?' ×'+q:''));hap();}
+  else if(a==='sell'){var p2=byK[k];S.inv[k]--;if(S.inv[k]<=0)delete S.inv[k];S.bal+=sell(p2);toast('Продано за '+f(sell(p2))+' ₪');}
+  else if(a==='collect'){var g=Math.floor(S.pend);S.bal+=g;S.pend-=g;toast('+'+f(g)+' ₪');hap();}
+  else if(a==='game'){sub=k||null;msg='';}
+  else if(a==='soon'){toast('Скоро');return;}
+  else if(a==='tap'){S.bal+=1;S.clk=(S.clk||0)+1;hap();}
+  else if(a==='side')side=k;
+  else if(a==='bet')bet=+k;
+  else if(a==='flip'){if(S.bal<bet){toast('Не хватает монет');return;}var w=Math.random()<.5,nm=w?'Орёл':'Решка';if((side==='h')===w){S.bal+=bet;msg='✅ '+nm+'! +'+bet+' ₪';}else{S.bal-=bet;msg='❌ '+nm+'. −'+bet+' ₪';}hap();}
+  save();render();
+});
+setInterval(function(){accrue();var e=$('pend');if(e)e.textContent=f(S.pend);},1000);
+accrue();render();
+fetch(DB+'/phones/'+encodeURIComponent(uid)+'.json').then(function(r){return r.json();}).then(function(d){
+  if(d&&d.S&&typeof d.S.bal==='number'){S=d.S;S.inv=S.inv||{};accrue();ls('ph-state',JSON.stringify(S));render();}
+}).catch(function(){}).then(function(){loaded=true;push();});
+})();
+</script>
+</body>
+</html>
